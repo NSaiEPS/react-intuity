@@ -1,7 +1,6 @@
 import { FC, useEffect, useState } from "react";
 import { useSelector } from "@/hooks/redux";
 import { RootState } from "@/state/store";
-import { toast } from "@/lib/custom-toast";
 import {
   Box,
   Card,
@@ -123,8 +122,8 @@ const ForteACH: FC<ForteACHProps> = ({
   };
 
   const handleTokenFailed = (error: any) => {
-    console.error("Forte ACH tokenization failed:", error?.response_code || error?.response_description || "Unknown error");
-    toast.error(error?.response_description || "ACH tokenization failed. Please check your details and try again.");
+    console.error("Forte ACH error:", error);
+    alert(error?.response_description || "ACH Payment failed");
   };
 
   useEffect(() => {
@@ -134,17 +133,17 @@ const ForteACH: FC<ForteACHProps> = ({
 
   const handleSubmit = () => {
     if (!resolvedApiLoginId) {
-      toast.error("Payment processor configuration is missing.");
+      alert("Payment processor configuration is missing.");
       return;
     }
 
     if (!window.forte) {
-      toast.error("Payment processor SDK is still loading. Please try again.");
+      alert("Forte not loaded");
       return;
     }
 
     if (!authorized) {
-      toast.error("Please authorize before continuing.");
+      alert("Please authorize before continuing.");
       return;
     }
 
@@ -152,7 +151,7 @@ const ForteACH: FC<ForteACHProps> = ({
     const routing_number = routingNumber.replace(/\s|-/g, "");
 
     if (!account_number || !routing_number) {
-      toast.error("Please enter the routing number and account number.");
+      alert("Please enter the routing number and account number.");
       return;
     }
     window.forte

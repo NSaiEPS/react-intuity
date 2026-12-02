@@ -3,11 +3,9 @@ import { toast } from '@/lib/custom-toast';
 import { navigateTo } from '@/utils/navigation';
 import { clearLocalStorage, getLocalStorage, setLocalStorage } from '@/utils/auth';
 import { getCsrfToken, setCsrfToken, clearCsrfToken, fetchCsrfToken } from '@/lib/auth/csrf';
-// import { BASE_URL } from './axios-base';
+import { BASE_URL } from './axios-base';
 
-export const BASE_URL = import.meta.env.VITE_BACKEND_URL;
-// export const BASE_URL = import.meta.env.VITE_BACKEND_URL || 'https://junctional-eugena-squirrellike.ngrok-free.dev/';
-
+export { BASE_URL } from './axios-base';
 
 export const api = axios.create({
   baseURL: BASE_URL,

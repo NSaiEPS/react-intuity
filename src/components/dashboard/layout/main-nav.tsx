@@ -54,10 +54,8 @@ export function MainNav(): React.JSX.Element {
   const companyLogo = apiCompany?.logo || aliasUser?.logo || localCompany?.logo || null;
   const companyName = apiCompany?.company_name || aliasUser?.company_name || localCompany?.company_name || "";
 
-  const activeCustomer =
+  const { user_name, loginID, customer_name } =
     dashBoardInfo?.body?.customer || CustomerInfo || {};
-  const { user_name, loginID, customer_name } = activeCustomer;
-  const displayName = customer_name || user_name || "";
 
   const [clickedType, setClickedType] = React.useState("");
   const getInitials = (name: string): string => {
@@ -229,7 +227,7 @@ export function MainNav(): React.JSX.Element {
                   flexShrink: 0,
                 }}
               >
-                {getInitials(displayName)}
+                {getInitials(customer_name || "")}
               </Avatar>
 
               <Box
@@ -251,7 +249,7 @@ export function MainNav(): React.JSX.Element {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {displayName}
+                  {user_name}
                 </Typography>
                 <Typography
                   variant="caption"

@@ -42,15 +42,12 @@ export const getLastBillInfo = (
   formData: FormData,
   setContextLoading?: SetLoadingFn,
   isPost = false,
-  successCallBack?: (data: LastBillInfo) => void,
-  silent = false
+  successCallBack?: (data: LastBillInfo) => void
 ) => async (dispatch: AppDispatch): Promise<void> => {
-  if (!isPost && !silent) {
+  if (!isPost) {
     dispatch(setLastBillInfo({}));
   }
-  if (!silent) {
-    dispatch(setPaymentLoader(true));
-  }
+  dispatch(setPaymentLoader(true));
   try {
     const res: ApiResponse<LastBillInfo> = await getLastBillInfoAPI({ formData });
     if (res?.status) {
@@ -61,24 +58,18 @@ export const getLastBillInfo = (
         toast.success(res?.message ?? 'Successful!!');
       }
     } else {
-      if (!silent) {
-        dispatch(setLastBillInfo({}));
-      }
+      dispatch(setLastBillInfo({}));
       navigateTo('/login', { replace: true }, res?.message);
-      if (!silent && res?.message !== 'You are not authorised to use this api') {
+      if (res?.message !== 'You are not authorised to use this api') {
         toast.error(res?.message ?? 'Something went wrong!');
       }
     }
   } catch (e: unknown) {
-    if (!silent) {
-      dispatch(setLastBillInfo({}));
-      const error = e as AxiosError<{ message?: string }>;
-      toast.error(error.response?.data?.message ?? 'Error! Try again.');
-    }
+    dispatch(setLastBillInfo({}));
+    const error = e as AxiosError<{ message?: string }>;
+    toast.error(error.response?.data?.message ?? 'Error! Try again.');
   } finally {
-    if (!silent) {
-      dispatch(setPaymentLoader(false));
-    }
+    dispatch(setPaymentLoader(false));
     if (setContextLoading) setContextLoading(false);
   }
 };
