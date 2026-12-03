@@ -68,7 +68,6 @@ export const fetchCsrfToken = async (): Promise<string | null> => {
         withCredentials: true,
         headers: {
           Accept: 'application/json',
-          'ngrok-skip-browser-warning': 'true',
         },
       });
 

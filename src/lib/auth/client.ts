@@ -76,7 +76,6 @@ class AuthClient {
         method: "POST",
         headers: {
           Accept: "application/json",
-          "ngrok-skip-browser-warning": "true",
         },
         body: formData,
         credentials: "include",
@@ -165,7 +164,6 @@ class AuthClient {
       method: "POST",
       headers: {
         Accept: "application/json",
-        "ngrok-skip-browser-warning": "true",
       },
       body: formData,
       credentials: "include",
@@ -198,7 +196,6 @@ class AuthClient {
       method: "POST",
       headers: {
         Accept: "application/json",
-        "ngrok-skip-browser-warning": "true",
       },
       body: params,
       credentials: "include",
@@ -334,7 +331,6 @@ class AuthClient {
         method: "POST",
         headers: {
           Accept: "application/json",
-          "ngrok-skip-browser-warning": "true",
         },
         body: formData,
         credentials: "include",
