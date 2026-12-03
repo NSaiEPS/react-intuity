@@ -56,6 +56,8 @@ export function TotalProfit({
       "",
   };
 
+  const isCustomerService = value === "CustomerService";
+
   const cardSx: SxProps = {
     borderRadius: boarderRadius.card,
     boxShadow: "0px 2px 10px rgba(0, 0, 0, 0.08)",
@@ -80,43 +82,58 @@ export function TotalProfit({
       elevation={0}
       sx={cardSx}
     >
-      <CardContent sx={{ width: "100%", p: 2, "&:last-child": { pb: 2 } }}>
-        <Stack spacing={2} justifyContent="center" alignItems="center">
-          <Typography variant="h5" fontWeight={600}>
+      <CardContent
+        sx={{
+          width: "100%",
+          p: isCustomerService ? 1.75 : 2,
+          "&:last-child": { pb: isCustomerService ? 1.75 : 2 },
+        }}
+      >
+        <Stack spacing={isCustomerService ? 1.25 : 2} justifyContent="center" alignItems="center">
+          <Typography
+            variant={isCustomerService ? "h6" : "h5"}
+            fontWeight={600}
+            sx={isCustomerService ? { fontSize: "1.05rem", lineHeight: 1.25 } : undefined}
+          >
             {value === "BillDue"
               ? "Bill Due Date"
-              : value === "CustomerService"
+              : isCustomerService
                 ? "Customer Service"
                 : "Remaining days until late fees or penalties may be assessed"}
           </Typography>
 
-          {value === "CustomerService" ? (
-            <Stack spacing={2} alignItems="center">
-              {/* Phone + Email on same row */}
-              <Stack direction="row" spacing={2}>
-                <Button
-                  startIcon={<IconCards type={"Headphones"} />}
-                  component="a"
-                  href={`tel:${companyDetails?.phone}`}
-                  sx={{ textTransform: "none", color: "black" }}
-                >
-                  Call
-                </Button>
+          {isCustomerService ? (
+            <Stack
+              direction="row"
+              flexWrap="wrap"
+              justifyContent="center"
+              alignItems="center"
+              gap={0.75}
+            >
+              <Button
+                size="small"
+                startIcon={<IconCards type={"Headphones"} compact />}
+                component="a"
+                href={`tel:${companyDetails?.phone}`}
+                sx={{ textTransform: "none", color: "black", px: 0.75, py: 0.25, minWidth: "auto" }}
+              >
+                Call
+              </Button>
 
-                <Button
-                  startIcon={<IconCards type={"Envelope"} />}
-                  component="a"
-                  href={`mailto:${companyDetails?.email}`}
-                  sx={{ textTransform: "none", color: "black" }}
-                >
-                  Email
-                </Button>
-              </Stack>
+              <Button
+                size="small"
+                startIcon={<IconCards type={"Envelope"} compact />}
+                component="a"
+                href={`mailto:${companyDetails?.email}`}
+                sx={{ textTransform: "none", color: "black", px: 0.75, py: 0.25, minWidth: "auto" }}
+              >
+                Email
+              </Button>
 
-              {/* Website below */}
               {companyDetails.website && (
                 <Button
-                  startIcon={<IconCards type={"Website"} />}
+                  size="small"
+                  startIcon={<IconCards type={"Website"} compact />}
                   component="a"
                   href={
                     companyDetails?.website.startsWith("http")
@@ -125,7 +142,7 @@ export function TotalProfit({
                   }
                   target="_blank"
                   rel="noopener noreferrer"
-                  sx={{ textTransform: "none", color: "black" }}
+                  sx={{ textTransform: "none", color: "black", px: 0.75, py: 0.25, minWidth: "auto" }}
                 >
                   Website
                 </Button>

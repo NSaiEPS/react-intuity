@@ -10,6 +10,7 @@ import { getDashboardInfo } from '@/state/features/dashBoardSlice';
 // ✅ eager — above fold, user sees these first
 import { Budget } from '@/components/dashboard/overview/budget';
 import { TotalProfit } from '@/components/dashboard/overview/total-profit';
+import { AccountInfoCard, AccountInfoSkeleton } from '@/components/dashboard/overview/account-info-card';
 import { useLocation } from 'react-router-dom';
 
 // ✅ lazy — below fold or heavy
@@ -63,11 +64,11 @@ const BillDueSkeleton = () => (
 // Skeleton for DashboardInfo toggle cards (paperless / autopay / notification)
 const InfoCardSkeleton = () => (
   <Card elevation={0} sx={{ ...cardBase, height: '100%' }}>
-    <CardContent>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
-        <Stack spacing={1} flex={1}>
-          <Skeleton variant="text" width="60%" height={24} />
-          <Skeleton variant="text" width="80%" height={18} />
+    <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+      <Stack spacing={1.25}>
+        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1.5}>
+          <Skeleton variant="text" width="60%" height={22} />
+          <Skeleton variant="circular" width={42} height={42} />
         </Stack>
         <Skeleton variant="rectangular" width={70} height={30} sx={{ borderRadius: 2 }} />
       </Stack>
@@ -78,14 +79,14 @@ const InfoCardSkeleton = () => (
 // Skeleton for CustomerService card
 const CustomerServiceSkeleton = () => (
   <Card elevation={0} sx={{ ...cardBase, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-    <CardContent sx={{ width: '100%' }}>
-      <Stack spacing={2} alignItems="center">
-        <Skeleton variant="text" width={140} height={28} />
-        <Stack direction="row" spacing={2}>
-          <Skeleton variant="rectangular" width={80} height={36} sx={{ borderRadius: 1 }} />
-          <Skeleton variant="rectangular" width={80} height={36} sx={{ borderRadius: 1 }} />
+    <CardContent sx={{ width: '100%', p: 1.75, '&:last-child': { pb: 1.75 } }}>
+      <Stack spacing={1.25} alignItems="center">
+        <Skeleton variant="text" width={130} height={22} />
+        <Stack direction="row" spacing={1}>
+          <Skeleton variant="rectangular" width={68} height={36} sx={{ borderRadius: 1 }} />
+          <Skeleton variant="rectangular" width={72} height={36} sx={{ borderRadius: 1 }} />
+          <Skeleton variant="rectangular" width={82} height={36} sx={{ borderRadius: 1 }} />
         </Stack>
-        <Skeleton variant="rectangular" width={100} height={36} sx={{ borderRadius: 1 }} />
       </Stack>
     </CardContent>
   </Card>
@@ -121,10 +122,20 @@ const DashboardSkeleton = () => {
   const isLargeUp = useMediaQuery(theme.breakpoints.up('lg'));
 
   return (
-    <Grid container spacing={2} sx={{ maxWidth: '1600px' }}>
-      {/* Row 1 — top two cards */}
-      <Grid item xs={12} lg={9}>
-        <Grid container spacing={2}>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 3fr) minmax(0, 1fr)' },
+        gridTemplateRows: { lg: 'auto auto 1fr' },
+        gap: 2,
+        alignItems: 'start',
+        maxWidth: '1600px',
+        width: '100%',
+      }}
+    >
+      {/* Top two cards */}
+      <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '1' }, order: { xs: 1, lg: 'unset' }, minWidth: 0 }}>
+        <Grid container spacing={2} sx={{ alignItems: 'stretch' }}>
           <Grid item xs={12} sm={6}>
             <BudgetSkeleton />
           </Grid>
@@ -132,24 +143,19 @@ const DashboardSkeleton = () => {
             <BillDueSkeleton />
           </Grid>
         </Grid>
-      </Grid>
+      </Box>
 
-      {/* Autopay card placeholder (lg=3) */}
-      <Grid item xs={12} sm={6} md={6} lg={3}>
-        <InfoCardSkeleton />
-      </Grid>
-
-      {/* Chart area */}
-      <Grid item xs={12} lg={9} order={{ xs: 3, lg: 1 }}>
-        <Box display="flex" flexDirection="column" height="100%">
-          {isLargeUp && <ScheduleSkeleton />}
-          <ChartSkeleton />
-        </Box>
-      </Grid>
+      {/* Account Info placeholder above Billing History */}
+      <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '2' }, order: { xs: 2, lg: 'unset' }, minWidth: 0 }}>
+        <AccountInfoSkeleton />
+      </Box>
 
       {/* Right column */}
-      <Grid item xs={12} lg={3} order={{ xs: 2, lg: 2 }}>
-        <Grid container spacing={2}>
+      <Box sx={{ gridColumn: { lg: '2' }, gridRow: { lg: '1 / span 3' }, order: { xs: 3, lg: 'unset' }, minWidth: 0 }}>
+        <Grid container spacing={1.5}>
+          <Grid item xs={12} sm={6} lg={12}>
+            <InfoCardSkeleton />
+          </Grid>
           <Grid item xs={12} sm={6} lg={12}>
             <InfoCardSkeleton />
           </Grid>
@@ -160,8 +166,19 @@ const DashboardSkeleton = () => {
             <CustomerServiceSkeleton />
           </Grid>
         </Grid>
-      </Grid>
-    </Grid>
+      </Box>
+
+      {/* Chart area */}
+      <Box
+        display="flex"
+        flexDirection="column"
+        height="100%"
+        sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '3' }, order: { xs: 4, lg: 'unset' }, minWidth: 0 }}
+      >
+        {isLargeUp && <ScheduleSkeleton />}
+        <ChartSkeleton />
+      </Box>
+    </Box>
   );
 };
 
@@ -226,11 +243,20 @@ React.useEffect(() => {
   }
 
   return (
-    <Grid container spacing={2} sx={{ maxWidth: '1600px' }}>
-
-      {/* ✅ First Row — eager, above fold, loads instantly */}
-      <Grid item xs={12} lg={allow_auto_payment === 1 ? 9 : 12}>
-        <Grid container spacing={2}>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 3fr) minmax(0, 1fr)' },
+        gridTemplateRows: { lg: 'auto auto 1fr' },
+        gap: 2,
+        alignItems: 'start',
+        maxWidth: '1600px',
+        width: '100%',
+      }}
+    >
+      {/* ✅ Top Summary Row — eager, above fold, loads instantly */}
+      <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '1' }, order: { xs: 1, lg: 'unset' }, minWidth: 0 }}>
+        <Grid container spacing={2} sx={{ alignItems: 'stretch' }}>
           <Grid item xs={12} sm={6}>
             <Budget diff={12} trend="up" sx={{ height: '100%' }} />
           </Grid>
@@ -238,67 +264,40 @@ React.useEffect(() => {
             <TotalProfit value="BillDue" sx={{ height: '100%' }} />
           </Grid>
         </Grid>
-      </Grid>
+      </Box>
 
-      {/* ✅ lazy — not visible until scroll on mobile */}
-      {allow_auto_payment === 1 && (
-        <Grid item xs={12} sm={6} md={6} lg={3}>
-          <React.Suspense fallback={<InfoCardSkeleton />}>
-            <DashboardInfo sx={{ height: '100%' }} type="autoPay" typeofUser="customer" value="autopay" isActive />
-          </React.Suspense>
-        </Grid>
-      )}
+      {/* ✅ Account Information — horizontal card above Billing History */}
+      <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '2' }, order: { xs: 2, lg: 'unset' }, minWidth: 0 }}>
+        <AccountInfoCard />
+      </Box>
 
-      {!isLargeUp && allow_auto_payment === 1 && (
-        <Grid item xs={12} sm={6} md={6}>
-          <React.Suspense fallback={<InfoCardSkeleton />}>
-            <DashboardInfo sx={{ height: '100%' }} value="paperless" typeofUser="customer" type="paperLess" />
-          </React.Suspense>
-        </Grid>
-      )}
+      {/* ✅ Right column — compact action & service cards */}
+      <Box sx={{ gridColumn: { lg: '2' }, gridRow: { lg: '1 / span 3' }, order: { xs: 3, lg: 'unset' }, minWidth: 0 }}>
+        <Grid container spacing={1.5}>
+          {allow_auto_payment === 1 && (
+            <Grid item xs={12} sm={6} md={6} lg={12}>
+              <React.Suspense fallback={<InfoCardSkeleton />}>
+                <DashboardInfo sx={{ height: '100%' }} type="autoPay" typeofUser="customer" value="autopay" isActive />
+              </React.Suspense>
+            </Grid>
+          )}
 
-      {/* ✅ Sales chart — heaviest component, lazy */}
-      <Grid item xs={12} lg={9} order={{ xs: 3, lg: 1 }}>
-        <Box display="flex" flexDirection="column" height="100%">
-          {(isLargeUp || allow_auto_payment == 1) && (
-            <React.Suspense fallback={<ScheduleSkeleton />}>
-              <ScheduleRecurringBox />
+          <Grid item xs={12} sm={6} md={6} lg={12}>
+            <React.Suspense fallback={<InfoCardSkeleton />}>
+              <DashboardInfo sx={{ height: '100%' }} value="paperless" typeofUser="customer" type="paperLess" />
             </React.Suspense>
-          )}
-          <React.Suspense fallback={<ChartSkeleton />}>
-            <Sales
-              sx={{ flexGrow: 1 }}
-              title="Billing History"
-            />
-          </React.Suspense>
-        </Box>
-      </Grid>
+          </Grid>
 
-      {/* ✅ Right column — lazy */}
-      <Grid item xs={12} lg={3} order={{ xs: 2, lg: 2 }}>
-        <Grid container spacing={2}>
-          {!isLargeUp && allow_auto_payment !== 1 && (
-            <Grid item xs={12} sm={6} md={6}>
-              <React.Suspense fallback={<InfoCardSkeleton />}>
-                <DashboardInfo sx={{ height: '100%' }} value="paperless" typeofUser="customer" type="paperLess" />
-              </React.Suspense>
-            </Grid>
-          )}
-          {isLargeUp && (
-            <Grid item xs={12}>
-              <React.Suspense fallback={<InfoCardSkeleton />}>
-                <DashboardInfo sx={{ height: '100%' }} value="paperless" typeofUser="customer" type="paperLess" />
-              </React.Suspense>
-            </Grid>
-          )}
           <Grid item xs={12} sm={6} md={6} lg={12}>
             <React.Suspense fallback={<InfoCardSkeleton />}>
               <DashboardInfo sx={{ height: '100%' }} typeofUser="customer" value="notification_reminder" type="notification" apiCall />
             </React.Suspense>
           </Grid>
+
           <Grid item xs={12} sm={!schedule_payment_msg && !recurring_payment_msg1 && !allow_auto_payment ? 12 : 6} md={!schedule_payment_msg && !recurring_payment_msg1 && !allow_auto_payment ? 12 : 6} lg={12}>
             <TotalProfit value="CustomerService" sx={{ height: '100%' }} />
           </Grid>
+
           {!isLargeUp && allow_auto_payment !== 1 && (
             <Grid item xs={12} sm={6} md={6} lg={12}>
               <React.Suspense fallback={<ScheduleSkeleton />}>
@@ -307,7 +306,27 @@ React.useEffect(() => {
             </Grid>
           )}
         </Grid>
-      </Grid>
-    </Grid>
+      </Box>
+
+      {/* ✅ Sales chart — heaviest component, lazy */}
+      <Box
+        display="flex"
+        flexDirection="column"
+        height="100%"
+        sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '3' }, order: { xs: 4, lg: 'unset' }, minWidth: 0 }}
+      >
+        {(isLargeUp || allow_auto_payment == 1) && (
+          <React.Suspense fallback={<ScheduleSkeleton />}>
+            <ScheduleRecurringBox />
+          </React.Suspense>
+        )}
+        <React.Suspense fallback={<ChartSkeleton />}>
+          <Sales
+            sx={{ flexGrow: 1 }}
+            title="Billing History"
+          />
+        </React.Suspense>
+      </Box>
+    </Box>
   );
 }
