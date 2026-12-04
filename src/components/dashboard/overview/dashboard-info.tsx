@@ -448,8 +448,8 @@ export function DashboardInfo({
           }
         }}
       >
-        <CardContent>
-          <Stack spacing={4} justifyContent="space-between">
+        <CardContent sx={{ height: "100%" }}>
+          <Stack spacing={4} justifyContent="space-between" height="100%">
             <Stack
               direction="row"
               spacing={2}

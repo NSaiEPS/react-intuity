@@ -134,16 +134,26 @@ const DashboardSkeleton = () => {
       }}
     >
       {/* Top two cards */}
-      <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '1' }, order: { xs: 1, lg: 'unset' }, minWidth: 0 }}>
-        <Grid container spacing={2} sx={{ alignItems: 'stretch' }}>
-          <Grid item xs={12} sm={6}>
-            <BudgetSkeleton />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <BillDueSkeleton />
-          </Grid>
-        </Grid>
+      <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '1' }, order: { xs: 1, lg: 'unset' }, alignSelf: { lg: 'stretch' }, minWidth: 0 }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+            gap: 2,
+            height: { lg: '100%' },
+          }}
+        >
+          <BudgetSkeleton />
+          <BillDueSkeleton />
+        </Box>
       </Box>
+
+      {/* Autopay card placeholder aligned with top row on lg */}
+      {isLargeUp && (
+        <Box sx={{ gridColumn: '2', gridRow: '1', alignSelf: 'stretch', minWidth: 0 }}>
+          <InfoCardSkeleton />
+        </Box>
+      )}
 
       {/* Account Info placeholder above Billing History */}
       <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '2' }, order: { xs: 2, lg: 'unset' }, minWidth: 0 }}>
@@ -151,11 +161,13 @@ const DashboardSkeleton = () => {
       </Box>
 
       {/* Right column */}
-      <Box sx={{ gridColumn: { lg: '2' }, gridRow: { lg: '1 / span 3' }, order: { xs: 3, lg: 'unset' }, minWidth: 0 }}>
+      <Box sx={{ gridColumn: { lg: '2' }, gridRow: { lg: '2 / span 2' }, order: { xs: 3, lg: 'unset' }, minWidth: 0 }}>
         <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} lg={12}>
-            <InfoCardSkeleton />
-          </Grid>
+          {!isLargeUp && (
+            <Grid item xs={12} sm={6} lg={12}>
+              <InfoCardSkeleton />
+            </Grid>
+          )}
           <Grid item xs={12} sm={6} lg={12}>
             <InfoCardSkeleton />
           </Grid>
@@ -255,16 +267,28 @@ React.useEffect(() => {
       }}
     >
       {/* ✅ Top Summary Row — eager, above fold, loads instantly */}
-      <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '1' }, order: { xs: 1, lg: 'unset' }, minWidth: 0 }}>
-        <Grid container spacing={2} sx={{ alignItems: 'stretch' }}>
-          <Grid item xs={12} sm={6}>
-            <Budget diff={12} trend="up" sx={{ height: '100%' }} />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TotalProfit value="BillDue" sx={{ height: '100%' }} />
-          </Grid>
-        </Grid>
+      <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '1' }, order: { xs: 1, lg: 'unset' }, alignSelf: { lg: 'stretch' }, minWidth: 0 }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+            gap: 2,
+            height: { lg: '100%' },
+          }}
+        >
+          <Budget diff={12} trend="up" sx={{ height: '100%' }} />
+          <TotalProfit value="BillDue" sx={{ height: '100%' }} />
+        </Box>
       </Box>
+
+      {/* ✅ AutoPay — aligned with top summary row on desktop */}
+      {isLargeUp && allow_auto_payment === 1 && (
+        <Box sx={{ gridColumn: '2', gridRow: '1', alignSelf: 'stretch', minWidth: 0 }}>
+          <React.Suspense fallback={<InfoCardSkeleton />}>
+            <DashboardInfo sx={{ height: '100%' }} type="autoPay" typeofUser="customer" value="autopay" isActive />
+          </React.Suspense>
+        </Box>
+      )}
 
       {/* ✅ Account Information — horizontal card above Billing History */}
       <Box sx={{ gridColumn: { lg: '1' }, gridRow: { lg: '2' }, order: { xs: 2, lg: 'unset' }, minWidth: 0 }}>
@@ -272,9 +296,16 @@ React.useEffect(() => {
       </Box>
 
       {/* ✅ Right column — action & service cards */}
-      <Box sx={{ gridColumn: { lg: '2' }, gridRow: { lg: '1 / span 3' }, order: { xs: 3, lg: 'unset' }, minWidth: 0 }}>
+      <Box
+        sx={{
+          gridColumn: { lg: '2' },
+          gridRow: { lg: allow_auto_payment === 1 ? '2 / span 2' : '1 / span 3' },
+          order: { xs: 3, lg: 'unset' },
+          minWidth: 0,
+        }}
+      >
         <Grid container spacing={2}>
-          {allow_auto_payment === 1 && (
+          {!isLargeUp && allow_auto_payment === 1 && (
             <Grid item xs={12} sm={6} md={6} lg={12}>
               <React.Suspense fallback={<InfoCardSkeleton />}>
                 <DashboardInfo sx={{ height: '100%' }} type="autoPay" typeofUser="customer" value="autopay" isActive />
