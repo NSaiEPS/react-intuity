@@ -38,14 +38,14 @@ export const AccountInfoSkeleton = (): React.JSX.Element => (
           display: "grid",
           gridTemplateColumns: {
             xs: "1fr",
-            sm: "minmax(0, 1.3fr) auto minmax(0, 0.9fr) auto minmax(0, 1.2fr)",
+            sm: "minmax(0, 1fr) auto minmax(0, 1fr)",
           },
           alignItems: "start",
           columnGap: { sm: 2, md: 3 },
           rowGap: { xs: 1.5, sm: 0 },
         }}
       >
-        {[0, 1, 2].map((idx) => (
+        {[0, 1].map((idx) => (
           <React.Fragment key={idx}>
             {idx > 0 && (
               <Divider
@@ -87,9 +87,19 @@ export function AccountInfoCard({ sx }: AccountInfoCardProps): React.JSX.Element
     customer?.service_address || customer?.serviceAddress || customer?.customer_address || "-"
   );
 
+  const accountCustomerValue =
+    accountNumber !== "-" && customerName !== "-"
+      ? `${accountNumber} - ${customerName}`
+      : accountNumber !== "-"
+        ? accountNumber
+        : customerName;
+
   const items = [
-    { key: "customer-name", label: "Customer Name", value: customerName },
-    { key: "account-number", label: "Account Number", value: accountNumber },
+    {
+      key: "account-number-customer-name",
+      label: "Account Number / Customer Name",
+      value: accountCustomerValue,
+    },
     { key: "service-address", label: "Service Address", value: serviceAddress },
   ];
 
@@ -114,7 +124,7 @@ export function AccountInfoCard({ sx }: AccountInfoCardProps): React.JSX.Element
             display: "grid",
             gridTemplateColumns: {
               xs: "1fr",
-              sm: "minmax(0, 1.3fr) auto minmax(0, 0.9fr) auto minmax(0, 1.2fr)",
+              sm: "minmax(0, 1fr) auto minmax(0, 1fr)",
             },
             alignItems: "start",
             columnGap: { sm: 2, md: 3 },

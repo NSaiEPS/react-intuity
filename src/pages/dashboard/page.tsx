@@ -64,11 +64,11 @@ const BillDueSkeleton = () => (
 // Skeleton for DashboardInfo toggle cards (paperless / autopay / notification)
 const InfoCardSkeleton = () => (
   <Card elevation={0} sx={{ ...cardBase, height: '100%' }}>
-    <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
-      <Stack spacing={1.25}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1.5}>
-          <Skeleton variant="text" width="60%" height={22} />
-          <Skeleton variant="circular" width={42} height={42} />
+    <CardContent>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
+        <Stack spacing={1} flex={1}>
+          <Skeleton variant="text" width="60%" height={24} />
+          <Skeleton variant="text" width="80%" height={18} />
         </Stack>
         <Skeleton variant="rectangular" width={70} height={30} sx={{ borderRadius: 2 }} />
       </Stack>
@@ -79,14 +79,14 @@ const InfoCardSkeleton = () => (
 // Skeleton for CustomerService card
 const CustomerServiceSkeleton = () => (
   <Card elevation={0} sx={{ ...cardBase, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-    <CardContent sx={{ width: '100%', p: 1.75, '&:last-child': { pb: 1.75 } }}>
-      <Stack spacing={1.25} alignItems="center">
-        <Skeleton variant="text" width={130} height={22} />
-        <Stack direction="row" spacing={1}>
-          <Skeleton variant="rectangular" width={68} height={36} sx={{ borderRadius: 1 }} />
-          <Skeleton variant="rectangular" width={72} height={36} sx={{ borderRadius: 1 }} />
-          <Skeleton variant="rectangular" width={82} height={36} sx={{ borderRadius: 1 }} />
+    <CardContent sx={{ width: '100%' }}>
+      <Stack spacing={2} alignItems="center">
+        <Skeleton variant="text" width={140} height={28} />
+        <Stack direction="row" spacing={2}>
+          <Skeleton variant="rectangular" width={80} height={36} sx={{ borderRadius: 1 }} />
+          <Skeleton variant="rectangular" width={80} height={36} sx={{ borderRadius: 1 }} />
         </Stack>
+        <Skeleton variant="rectangular" width={100} height={36} sx={{ borderRadius: 1 }} />
       </Stack>
     </CardContent>
   </Card>
@@ -152,7 +152,7 @@ const DashboardSkeleton = () => {
 
       {/* Right column */}
       <Box sx={{ gridColumn: { lg: '2' }, gridRow: { lg: '1 / span 3' }, order: { xs: 3, lg: 'unset' }, minWidth: 0 }}>
-        <Grid container spacing={1.5}>
+        <Grid container spacing={2}>
           <Grid item xs={12} sm={6} lg={12}>
             <InfoCardSkeleton />
           </Grid>
@@ -271,9 +271,9 @@ React.useEffect(() => {
         <AccountInfoCard />
       </Box>
 
-      {/* ✅ Right column — compact action & service cards */}
+      {/* ✅ Right column — action & service cards */}
       <Box sx={{ gridColumn: { lg: '2' }, gridRow: { lg: '1 / span 3' }, order: { xs: 3, lg: 'unset' }, minWidth: 0 }}>
-        <Grid container spacing={1.5}>
+        <Grid container spacing={2}>
           {allow_auto_payment === 1 && (
             <Grid item xs={12} sm={6} md={6} lg={12}>
               <React.Suspense fallback={<InfoCardSkeleton />}>

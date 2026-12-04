@@ -5,10 +5,9 @@ import { Envelope, Headphones, Globe } from '@phosphor-icons/react/dist/ssr';
 interface IconCardsProps {
   type: string;
   href?: string;
-  compact?: boolean;
 }
 
-export function IconCards({ type, href, compact = false }: IconCardsProps) {
+export function IconCards({ type, href }: IconCardsProps) {
   const Icon =
     type === 'Headphones'
       ? Headphones
@@ -16,7 +15,7 @@ export function IconCards({ type, href, compact = false }: IconCardsProps) {
       ? Globe
       : Envelope;
 
-  const cardContent = <Icon size={compact ? 18 : 24} weight="regular" />;
+  const cardContent = <Icon size={24} weight="regular" />;
 
   return (
     <Stack>
@@ -24,8 +23,8 @@ export function IconCards({ type, href, compact = false }: IconCardsProps) {
         sx={{
           borderRadius: boarderRadius.card,
 
-          width: compact ? 36 : 48,
-          height: compact ? 36 : 48,
+          width: 48,
+          height: 48,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

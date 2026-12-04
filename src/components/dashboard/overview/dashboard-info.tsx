@@ -433,14 +433,10 @@ export function DashboardInfo({
   return (
     <>
       <Card
-        elevation={0}
         sx={{
-          borderRadius: boarderRadius.card,
-          backgroundColor: "#fff",
-          border: "1px solid #EAEAEA",
-          boxShadow: "0px 2px 10px rgba(0, 0, 0, 0.08)",
-          cursor: "pointer",
           ...sx,
+          cursor: "pointer",
+          borderRadius: boarderRadius.card,
         }}
         onClick={() => {
           if (type === "paperLess") {
@@ -452,19 +448,15 @@ export function DashboardInfo({
           }
         }}
       >
-        <CardContent sx={{ p: 1.75, "&:last-child": { pb: 1.75 } }}>
-          <Stack spacing={1.25} justifyContent="space-between">
+        <CardContent>
+          <Stack spacing={4} justifyContent="space-between">
             <Stack
               direction="row"
-              spacing={1.5}
+              spacing={2}
               alignItems="center"
               justifyContent="space-between"
             >
-              <Typography
-                variant="h6"
-                fontWeight={600}
-                sx={{ fontSize: "1.05rem", lineHeight: 1.25 }}
-              >
+              <Typography variant="h5" fontWeight={600}>
                 {type === "paperLess"
                   ? "Paperless Billing"
                   : type === "notification"
@@ -475,34 +467,31 @@ export function DashboardInfo({
                 <Avatar
                   sx={{
                     backgroundColor: "var(--mui-palette-warning-main)",
-                    height: "42px",
-                    width: "42px",
-                    flexShrink: 0,
+                    height: "56px",
+                    width: "56px",
                   }}
                 >
-                  <ListBulletsIcon size={20} />
+                  <ListBulletsIcon fontSize="var(--icon-fontSize-lg)" />
                 </Avatar>
               ) : type === "notification" ? (
                 <Avatar
                   sx={{
                     backgroundColor: "var(--mui-palette-success-main)",
-                    height: "42px",
-                    width: "42px",
-                    flexShrink: 0,
+                    height: "56px",
+                    width: "56px",
                   }}
                 >
-                  <BellIcon size={20} />
+                  <BellIcon fontSize="var(--icon-fontSize-lg)" />
                 </Avatar>
               ) : (
                 <Avatar
                   sx={{
                     backgroundColor: "var(--mui-palette-success-main)",
-                    height: "42px",
-                    width: "42px",
-                    flexShrink: 0,
+                    height: "56px",
+                    width: "56px",
                   }}
                 >
-                  <UsersIcon size={20} />
+                  <UsersIcon fontSize="var(--icon-fontSize-lg)" />
                 </Avatar>
               )}
             </Stack>
