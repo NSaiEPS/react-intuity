@@ -1,37 +1,67 @@
-import { FC, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useRef } from "react";
 import { getPaymentDetails } from "@/state/features/accountSlice";
 import { RootState } from "@/state/store";
 
 import { getLocalStorage } from "@/utils/auth";
 import {
-  Box,
   Dialog,
   DialogContent,
   DialogTitle,
   IconButton,
-  Typography,
 } from "@mui/material";
 import { X } from "@phosphor-icons/react";
 import { useDispatch, useSelector } from "@/hooks/redux";
+import {
+  getResponsiveDialogSx,
+  MODAL_BACKDROP_SX,
+  MODAL_DIALOG_CONTENT_SX,
+  scrollModalFieldIntoView,
+  useLockBodyScroll,
+  useVisualViewport,
+} from "@/hooks/use-modal-viewport-lock";
 import { toast } from "@/lib/custom-toast";
 import { colors } from "@/utils";
-import PaymentIframeModal from "@/components/CommonComponents/PaymentIframeModal";
 import PaymentIframe from "@/components/CommonComponents/PaymentIframeModal";
+
+import { PaymentCard, PaymentDetailsBody } from "@/types/domain";
+
+interface CardCallbackData {
+  error?: string;
+  ssl_token?: string;
+  ssl_card_number?: string;
+  ssl_card_short_description?: string;
+  ssl_exp_date?: string;
+  ssl_approval_code?: string;
+  token?: string;
+  cardNumber?: string;
+  cardType?: string;
+  cardExpDate?: string;
+}
+
+type ModalPaymentMethod = PaymentCard & { id: string | number };
+
+interface ModalReturnPayload extends Omit<PaymentDetailsBody, "mycards" | "selected_card"> {
+  mycards?: ModalPaymentMethod[];
+  selected_card?: ModalPaymentMethod;
+}
 
 interface AddCardModalProps {
   open: boolean;
   onClose: () => void;
-  onSuccess?: (card?: any) => void;
-  onReturnCard?: (data: any) => void;
+  onSuccess?: (card?: ModalPaymentMethod) => void;
+  onReturnCard?: (data: ModalReturnPayload) => void;
 }
 
-const AddCardModal: FC<AddCardModalProps> = ({ open, onClose, onSuccess, onReturnCard }) => {
-  const [cardNumber, setCardNumber] = useState<string>("");
-  const [cvv, setCvv] = useState<string>("");
-  const [expiryMonth, setExpiryMonth] = useState<string>("");
-  const [expiryYear, setExpiryYear] = useState<string>("");
-  const [agreed, setAgreed] = useState<boolean>(false);
-  const [iframeLoading, setIframeLoading] = useState(true);
+const AddCardModal: FC<AddCardModalProps> = ({
+  open,
+  onClose,
+  onSuccess,
+  onReturnCard,
+}) => {
+  const dialogContentRef = useRef<HTMLDivElement | null>(null);
+
+  useLockBodyScroll(open);
+  const viewport = useVisualViewport(open);
 
   type IntuityUser = {
     body?: {
@@ -46,22 +76,22 @@ const AddCardModal: FC<AddCardModalProps> = ({ open, onClose, onSuccess, onRetur
   const stored: IntuityUser | null =
     typeof raw === "object" && raw !== null ? (raw as IntuityUser) : null;
 
-  // const handleContinue = () => {
-  //   if (!agreed) {
-  //     alert("Please agree to the terms.");
-  //     return;
-  //   }
+  const aclRoleId = stored?.body?.acl_role_id;
+  const customerId = stored?.body?.customer_id;
 
-  //   onClose();
-  // };
+  const onSuccessRef = useRef(onSuccess);
+  const onCloseRef = useRef(onClose);
+  const onReturnCardRef = useRef(onReturnCard);
 
-  // const handleReset = () => {
-  //   setCardNumber("");
-  //   setCvv("");
-  //   setExpiryMonth("");
-  //   setExpiryYear("");
-  //   setAgreed(false);
-  // };
+  useEffect(() => {
+    onSuccessRef.current = onSuccess;
+  }, [onSuccess]);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    onReturnCardRef.current = onReturnCard;
+  }, [onReturnCard]);
 
   useEffect(() => {
     // Dynamically load the external iCG script
@@ -72,64 +102,84 @@ const AddCardModal: FC<AddCardModalProps> = ({ open, onClose, onSuccess, onRetur
 
     return () => {
       // Clean up when component unmounts
-      document.body.removeChild(script);
+      script.remove();
     };
   }, []);
 
   const dispatch = useDispatch();
 
-  const handleSaveDetails = (data) => {
-    if (data?.error) {
-      toast.error(
-        data?.error ? data?.error : "Try again something went wrong!"
-      );
-
-      return;
-    }
-    const formdata = new FormData();
-    formdata.append("acl_role_id", stored?.body?.acl_role_id);
-    formdata.append("customer_id", stored?.body?.customer_id);
-    formdata.append("model_open", "1");
-    if (data?.ssl_token) {
-      formdata.append("token", data?.ssl_token);
-      formdata.append("credit_card_number", data?.ssl_card_number);
-      formdata.append("card_type", data?.ssl_card_short_description);
-      formdata.append("expiration", data?.ssl_exp_date);
-      formdata.append("approval_code", data?.ssl_approval_code);
-    } else {
-      formdata.append("token", data?.token);
-      formdata.append("credit_card_number", data?.cardNumber);
-      formdata.append("card_type", data?.cardType);
-      formdata.append("expiration", data?.cardExpDate);
-    }
-    dispatch(
-      getPaymentDetails(formdata, true, () => {
-        const formdata = new FormData();
-        formdata.append("acl_role_id", stored?.body?.acl_role_id);
-        formdata.append("customer_id", stored?.body?.customer_id);
-
-        dispatch(
-          getPaymentDetails(formdata)
+  const handleSaveDetails = useCallback(
+    (rawData: unknown) => {
+      const data =
+        typeof rawData === "object" && rawData !== null
+          ? (rawData as CardCallbackData)
+          : {};
+      if (data?.error) {
+        toast.error(
+          data?.error ? data?.error : "Try again something went wrong!"
         );
-        onSuccess?.();
-        onClose();
-      },
-        null,
-        onReturnCard
-      )
-    );
+        return;
+      }
+      const formdata = new FormData();
+      formdata.append("acl_role_id", aclRoleId ?? "");
+      formdata.append("customer_id", customerId ?? "");
+      formdata.append("model_open", "1");
+      if (data?.ssl_token) {
+        formdata.append("token", data?.ssl_token);
+        formdata.append("credit_card_number", data?.ssl_card_number ?? "");
+        formdata.append(
+          "card_type",
+          data?.ssl_card_short_description ?? ""
+        );
+        formdata.append("expiration", data?.ssl_exp_date ?? "");
+        formdata.append("approval_code", data?.ssl_approval_code ?? "");
+      } else {
+        formdata.append("token", data?.token ?? "");
+        formdata.append("credit_card_number", data?.cardNumber ?? "");
+        formdata.append("card_type", data?.cardType ?? "");
+        formdata.append("expiration", data?.cardExpDate ?? "");
+      }
+      dispatch(
+        getPaymentDetails(
+          formdata,
+          true,
+          () => {
+            const refreshForm = new FormData();
+            refreshForm.append("acl_role_id", aclRoleId ?? "");
+            refreshForm.append("customer_id", customerId ?? "");
 
-    //       acl_role_id:4
-    // customer_id:810
-    // model_open:1
-    // token:5e49a2e66b31456689174ba62e8029e4
-    // credit_card_number:1111
-    // card_type:Visa
-    // expiration:1129
-  };
+            dispatch(getPaymentDetails(refreshForm));
+            onSuccessRef.current?.();
+            onCloseRef.current();
+          },
+          null,
+          onReturnCardRef.current
+        )
+      );
+    },
+    [aclRoleId, customerId, dispatch]
+  );
+
   return (
-    <Dialog open={open} maxWidth="sm" fullWidth>
-      <DialogTitle sx={{ m: 0, p: 2, pl: 3 }}>
+    <Dialog
+      open={open}
+      scroll="paper"
+      maxWidth="sm"
+      fullWidth
+      BackdropProps={{ sx: MODAL_BACKDROP_SX }}
+      sx={getResponsiveDialogSx(viewport.height, viewport.offsetTop)}
+    >
+      <DialogTitle
+        sx={{
+          m: 0,
+          p: 2,
+          pl: 3,
+          pr: 6,
+          flexShrink: 0,
+          borderBottom: "1px solid",
+          borderColor: "divider",
+        }}
+      >
         Add New Card
         <IconButton
           aria-label="close"
@@ -145,53 +195,21 @@ const AddCardModal: FC<AddCardModalProps> = ({ open, onClose, onSuccess, onRetur
           <X size={24} color={colors.blue} />
         </IconButton>
       </DialogTitle>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-
-          width: "100%", // full width
-        }}
+      <DialogContent
+        ref={dialogContentRef}
+        onFocusCapture={(e) =>
+          scrollModalFieldIntoView(dialogContentRef.current, e.target)
+        }
+        sx={MODAL_DIALOG_CONTENT_SX}
       >
-        <PaymentIframe type="card" onSuccess={handleSaveDetails} />
-      </Box>
-      {/* <DialogContent>
-        {iframeLoading && (
-          <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            height={500}
-            width={500}
-            sx={{ border: "1px solid #ccc", mb: 2 }}
-          >
-            Loading...
-          </Box>
+        {open && (
+          <PaymentIframe
+            type="card"
+            onSuccess={handleSaveDetails}
+            submitButtonLabel="Add Card"
+          />
         )}
-        <div className="projects-section-line" style={{ marginTop: "20px" }}>
-          {!iframeLoading && (
-            <Typography
-              variant="body1"
-              align="center"
-              sx={{ color: "red", fontWeight: "bold" }}
-            >
-              ⚠️ WARNING! Only click this button ONCE!
-            </Typography>
-          )}
-          <iframe
-            id="iFrameBA"
-            name="iFrameBA"
-            src={iframeUrlForCard}
-            scrolling="no"
-            width="500"
-            height="500"
-            frameBorder="0"
-            title="ICG Payment"
-            onLoad={() => setIframeLoading(false)}
-          ></iframe>
-        </div>
-      </DialogContent> */}
+      </DialogContent>
     </Dialog>
   );
 };

@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useRef, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { RootState } from "@/state/store";
 import { useDispatch, useSelector } from "@/hooks/redux";
@@ -23,6 +23,7 @@ interface PaymentIframeProps {
   amount?: string;
   amountRequired?: boolean;
   customerDetails?: { id?: string | number } | null;
+  submitButtonLabel?: string;
 }
 
 const PaymentIframe: FC<PaymentIframeProps> = ({
@@ -33,8 +34,13 @@ const PaymentIframe: FC<PaymentIframeProps> = ({
   amount = 0,
   amountRequired = false,
   customerDetails,
+  submitButtonLabel,
   // invoiceId,
 }) => {
+  const onSuccessRef = useRef(onSuccess);
+  useEffect(() => {
+    onSuccessRef.current = onSuccess;
+  }, [onSuccess]);
   const [searchParams] = useSearchParams();
 
   const invoiceId = searchParams.get("id");
@@ -170,13 +176,13 @@ const PaymentIframe: FC<PaymentIframeProps> = ({
         }
       }
       if (event?.data?.custId || event?.data?.token) {
-        onSuccess(event.data);
+        onSuccessRef.current(event.data);
       }
     };
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [onSuccess, iframeDynamicUrl]);
+  }, [iframeDynamicUrl]);
 
   async function decryptPass(encrypted) {
     const keyString = "Intuity";
@@ -389,6 +395,7 @@ const PaymentIframe: FC<PaymentIframeProps> = ({
         apiLoginId={forteCardConfig?.api_login_id}
         jsUrl={forteCardConfig?.js_url}
         environment={forteCardConfig?.environment}
+        submitButtonLabel={submitButtonLabel}
       />
     );
   }

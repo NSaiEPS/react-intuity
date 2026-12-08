@@ -45,15 +45,19 @@
 /* Prevent double/conflicting outlines on MUI outlined inputs */
 .MuiOutlinedInput-root,
 .MuiOutlinedInput-root input,
+.MuiOutlinedInput-root select,
 .MuiInputBase-root,
-.MuiInputBase-root input {
+.MuiInputBase-root input,
+.MuiInputBase-root select {
   outline: none;
 }
 
 .MuiOutlinedInput-root:focus-visible,
 .MuiOutlinedInput-root input:focus-visible,
+.MuiOutlinedInput-root select:focus-visible,
 .MuiInputBase-root:focus-visible,
-.MuiInputBase-root input:focus-visible {
+.MuiInputBase-root input:focus-visible,
+.MuiInputBase-root select:focus-visible {
   outline: none;
 }
 
