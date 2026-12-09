@@ -93,7 +93,7 @@ const FortePayment: FC<FortePaymentProps> = ({
   apiLoginId: propApiLoginId,
   jsUrl: propJsUrl,
   environment: propEnvironment,
-  submitButtonLabel = "Submit Payment",
+  submitButtonLabel = "Review Payment",
 }) => {
   const [cardNumber, setCardNumber] = useState("");
   const [expireMonth, setExpireMonth] = useState("");
