@@ -85,7 +85,14 @@ export function ConfirmInfoDetails(): React.JSX.Element {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const dispatch = useDispatch();
 
-  const raw = getLocalStorage("intuity-user");
+  const { user, checkSession } = useUser();
+  const userInfo = useSelector((state: RootState) => state?.Account?.userInfo);
+  const raw =
+    (user as IntuityUser | null)?.body
+      ? user
+      : (userInfo as IntuityUser | null)?.body
+        ? userInfo
+        : getLocalStorage("intuity-user");
   const stored: IntuityUser | null =
     typeof raw === "object" && raw !== null ? (raw as IntuityUser) : null;
 
@@ -127,8 +134,6 @@ export function ConfirmInfoDetails(): React.JSX.Element {
 
     dispatch(getConfirmInfo(formData));
   };
-
-  const { checkSession } = useUser();
 
   const successCallBack = async (action?: string) => {
     if (action) {

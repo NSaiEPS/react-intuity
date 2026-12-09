@@ -35,6 +35,7 @@ import { toast as toastNotification } from "react-toastify";
 import { toast } from "@/lib/custom-toast";
 import { toast as simpleToast } from "react-toastify";
 import type { AppDispatch } from "@/state/store";
+import { getDashboardInfo } from "./dashBoardSlice";
 import type {
   AccountInfoBody,
   CompanyInfoBody,
@@ -384,7 +385,8 @@ export const getPaymentDetails = (
   isPost = false,
   successCallBack?: (customer: any) => void,
   setContextLoading?: SetLoadingFn,
-  onReturnCard?: (data: any) => void
+  onReturnCard?: (data: any) => void,
+  showSuccessToast = true
 ) => async (dispatch: AppDispatch): Promise<void> => {
   dispatch(setAccountLoading(true));
   try {
@@ -407,7 +409,9 @@ export const getPaymentDetails = (
         if (res?.body?.mycards) {
           dispatch(setPaymentMethodInfo(res?.body?.mycards));
         }
-        toast.success(res?.message ? res?.message : "Payment method saved!");
+        if (showSuccessToast) {
+          toast.success(res?.message ? res?.message : "Payment method saved!");
+        }
       }
     } else {
       navigateTo("/login", { replace: true }, res?.message);
@@ -677,8 +681,15 @@ export const paymentWithoutSavingDetails = (
   try {
     const res = await paymentWithoutSavingDetailsAPI({ formData });
     if (res?.status) {
+      const aclRoleId = formData.get("acl_role_id");
+      const customerId = formData.get("customer_id");
+      if (aclRoleId && customerId) {
+        await dispatch(
+          getDashboardInfo(String(aclRoleId), String(customerId))
+        );
+      }
       if (successCallBack) successCallBack();
-      toast.success(res?.message ? res?.message : "Payment SuccessFull!");
+      toast.success("Payment Successful.");
     } else {
       navigateTo("/login", { replace: true }, res?.message);
       if (isPost && res?.message !== "You are not authorised to use this api") {

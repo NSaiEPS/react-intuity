@@ -50,6 +50,8 @@ export interface GetUserResult {
 }
 
 class AuthClient {
+  private inFlightGetUser: Promise<GetUserResult> | null = null;
+
   async signUp(_: SignUpParams): Promise<{ error?: string }> {
     return {};
   }
@@ -229,30 +231,83 @@ class AuthClient {
 
   /**
    * Validates the session using GET /me with credentials.
-   * Restores user state, active account, and CSRF token.
+   * Reads the encrypted `q` parameter on auth redirect routes, restores user
+   * state, active account, and CSRF token, and removes `q` from the URL only
+   * after /me succeeds.
    */
   async getUser(): Promise<GetUserResult> {
-    try {
-      const res = await api.get("me");
-      const data = res.data;
+    if (this.inFlightGetUser) {
+      return this.inFlightGetUser;
+    }
 
-      if (data?.status && data?.body) {
+    this.inFlightGetUser = this.executeGetUser().finally(() => {
+      this.inFlightGetUser = null;
+    });
+
+    return this.inFlightGetUser;
+  }
+
+  private async clearSessionState(): Promise<void> {
+    clearLocalStorage();
+    clearCsrfToken();
+
+    try {
+      const { store } = await import("@/state/store");
+      const { resetAccountStore } = await import("@/state/features/accountSlice");
+      const { resetDashboardStore } = await import("@/state/features/dashBoardSlice");
+      const { resetPaymentStore } = await import("@/state/features/paymentSlice");
+      store.dispatch(resetAccountStore());
+      store.dispatch(resetDashboardStore());
+      store.dispatch(resetPaymentStore());
+    } catch {}
+  }
+
+  private async executeGetUser(): Promise<GetUserResult> {
+    const pathname =
+      typeof window !== "undefined" ? window.location.pathname : "";
+    const isEncryptedAuthRedirectRoute =
+      /^(\/[^/]+)?\/(dashboard|confirm-information)\/?$/i.test(pathname);
+    const q =
+      isEncryptedAuthRedirectRoute && typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("q")
+        : null;
+
+    try {
+      const res = await api.get("/me", {
+        params: q ? { q } : {},
+        withCredentials: true,
+      });
+      const data = res.data;
+      const body = data?.body;
+
+      const hasRoleId =
+        body?.acl_role_id !== undefined &&
+        body?.acl_role_id !== null &&
+        String(body.acl_role_id).trim() !== "";
+      const hasCustomerId =
+        body?.customer_id !== undefined &&
+        body?.customer_id !== null &&
+        String(body.customer_id).trim() !== "";
+
+      if (data?.status && body && hasRoleId && hasCustomerId) {
+        const { csrf_token } = body;
+
         // Save the latest CSRF token
-        if (data.body.csrf_token) {
-          setCsrfToken(data.body.csrf_token);
+        if (csrf_token) {
+          setCsrfToken(csrf_token);
         }
 
         const userData = {
           status: true,
           message: data.message || "Session valid",
-          body: data.body,
+          body,
         };
 
         // Update local storage so existing components continue to function
         secureLocalStorage.setItem("intuity-user", userData);
         secureLocalStorage.setItem("intuity-is-logged-in", "true");
-        if (data.body.alias) {
-          secureLocalStorage.setItem("intuity-companyId", data.body.alias);
+        if (body.alias) {
+          secureLocalStorage.setItem("intuity-companyId", body.alias);
         }
 
         // Update Redux state
@@ -262,42 +317,50 @@ class AuthClient {
           store.dispatch(setUserInfo(userData));
         } catch {}
 
+        // Remove the encrypted q parameter only after /me succeeds and state is updated
+        if (q && typeof window !== "undefined") {
+          window.history.replaceState(null, "", window.location.pathname);
+        }
+
         return {
           data: userData,
-          auth: (data.body.auth as UserAuthDetails) || null,
+          auth: (body.auth as UserAuthDetails) || null,
         };
       }
 
-      return { data: null, error: data?.message || "Invalid session response" };
+      await this.clearSessionState();
+      return {
+        data: null,
+        auth: null,
+        error: data?.message || "Invalid session response",
+      };
     } catch (err: any) {
       const status = err?.response?.status;
       const responseData = err?.response?.data;
       const reason = responseData?.reason || responseData?.body?.reason || null;
 
-      // Handle HTTP 401
-      if (status === 401) {
-        clearLocalStorage();
-        clearCsrfToken();
+      // Handle HTTP 401 / 403
+      if (status === 401 || status === 403) {
+        await this.clearSessionState();
 
-        // Reset Redux stores
-        try {
-          const { store } = await import("@/state/store");
-          const { resetAccountStore } = await import("@/state/features/accountSlice");
-          const { resetDashboardStore } = await import("@/state/features/dashBoardSlice");
-          const { resetPaymentStore } = await import("@/state/features/paymentSlice");
-          store.dispatch(resetAccountStore());
-          store.dispatch(resetDashboardStore());
-          store.dispatch(resetPaymentStore());
-        } catch {}
-
-        if (reason === "expired") {
-          toast.info("Your session has expired, please sign in again.");
-        } else if (reason === "revoked") {
-          toast.info("You have been signed out.");
+        if (status === 401) {
+          if (reason === "expired") {
+            toast.info("Your session has expired, please sign in again.");
+          } else if (reason === "revoked") {
+            toast.info("You have been signed out.");
+          }
+          // missing / invalid: show normal login page (no toast)
         }
-        // missing / invalid: show normal login page (no toast)
 
-        return { data: null, auth: null, error: reason || "unauthorized", reason };
+        return {
+          data: null,
+          auth: null,
+          error:
+            reason ||
+            responseData?.message ||
+            (status === 403 ? "forbidden" : "unauthorized"),
+          reason,
+        };
       }
 
       // Handle HTTP 503 / 500 / Network Error:

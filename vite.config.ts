@@ -20,19 +20,20 @@ export default defineConfig({
   },
 
   server: {
+    port: 3001,
     allowedHosts: true,
     ...(process.env.VITE_PROXY_TARGET
       ? {
-          proxy: {
-            '/api': {
-              target: process.env.VITE_PROXY_TARGET,
-              changeOrigin: true,
-              secure: false,
-              rewrite: (path) => path.replace(/^\/api/, ''),
-              cookieDomainRewrite: 'localhost',
-            },
+        proxy: {
+          '/api': {
+            target: process.env.VITE_PROXY_TARGET,
+            changeOrigin: true,
+            secure: false,
+            rewrite: (path) => path.replace(/^\/api/, ''),
+            cookieDomainRewrite: 'localhost',
           },
-        }
+        },
+      }
       : {}),
   },
 

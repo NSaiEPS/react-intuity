@@ -386,6 +386,7 @@ const PaymentIframe: FC<PaymentIframeProps> = ({
           apiLoginId={forteAchConfig?.api_login_id}
           jsUrl={forteAchConfig?.js_url}
           environment={forteAchConfig?.environment}
+          submitButtonLabel={submitButtonLabel}
         />
       );
     }

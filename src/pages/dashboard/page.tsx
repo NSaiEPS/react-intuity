@@ -208,28 +208,32 @@ export default function DashBoardPage(): React.JSX.Element {
   //   dispatch(getDashboardInfo(stored?.body?.acl_role_id, stored?.body?.customer_id));
   // }, []);
 
-  const isFirstVisit = React.useRef(true);
-const location = useLocation();
+  const location = useLocation();
 
-React.useEffect(() => {
-  if (isFirstVisit.current) {
-    isFirstVisit.current = false;
-    return; // Skip first visit after login
-  }
+  React.useEffect(() => {
+    // On initial login, DashboardLayout fetches dashBoardInfo while dashBoardInfo?.body is empty.
+    // Whenever returning to Overview with existing data, refresh from the backend so Balance Due is never stale.
+    if (!dashBoardInfo?.body) {
+      return;
+    }
 
-  const raw = getLocalStorage("intuity-user");
-  const stored =
-    typeof raw === "object" && raw !== null
-      ? (raw as IntuityUser)
-      : null;
+    const raw = getLocalStorage("intuity-user");
+    const stored =
+      typeof raw === "object" && raw !== null
+        ? (raw as IntuityUser)
+        : null;
 
-  dispatch(
-    getDashboardInfo(
-      stored?.body?.acl_role_id,
-      stored?.body?.customer_id
-    )
-  );
-}, [location.pathname]);
+    if (stored?.body?.acl_role_id && stored?.body?.customer_id) {
+      dispatch(
+        getDashboardInfo(
+          stored.body.acl_role_id,
+          stored.body.customer_id
+        )
+      );
+    }
+    // Intentionally triggered only on Overview mount / route entry
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
 
   // Start downloading lazy chunks immediately after first paint
   React.useEffect(() => {

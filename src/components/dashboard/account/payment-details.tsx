@@ -337,16 +337,21 @@ const PaymentForm = () => {
     balance: 0,
   });
 
-  const paymentDetails = () => {
+  const aclRoleId = stored?.body?.acl_role_id;
+  const customerId = stored?.body?.customer_id;
+
+  const paymentDetails = React.useCallback(() => {
+    if (!aclRoleId || !customerId) return;
     const formdata = new FormData();
-    formdata.append('acl_role_id', stored?.body?.acl_role_id);
-    formdata.append('customer_id', stored?.body?.customer_id);
+    formdata.append('acl_role_id', aclRoleId);
+    formdata.append('customer_id', customerId);
 
     dispatch(getPaymentDetails(formdata, undefined, setCustomerDetails, setContextLoading));
-  };
+  }, [aclRoleId, customerId, dispatch, setContextLoading]);
+
   React.useEffect(() => {
     paymentDetails();
-  }, [stored]);
+  }, [paymentDetails]);
   const [hovered, setHovered] = useState(false);
 
   const CustomerInfo: CustomerInfo | null = dashBoardInfo?.body?.customer
@@ -537,7 +542,7 @@ const PaymentForm = () => {
         );
       }
 
-      dispatch(getPaymentDetails(saveFormdata, true));
+      dispatch(getPaymentDetails(saveFormdata, true, undefined, undefined, undefined, false));
     }
 
     const formdata = new FormData();
@@ -741,10 +746,10 @@ const PaymentForm = () => {
   const expiration = searchParams.get('expiration');
 
   useEffect(() => {
-    if (cardAmount && cardConvenienceFee && cardTransId) {
+    if (cardAmount && cardTransId) {
       setShowPaymentSummary(true);
     }
-  }, [searchParams]);
+  }, [cardAmount, cardTransId]);
 
   const handlePay = () => {
     setShowPaymentSummary(false);
@@ -793,7 +798,7 @@ const PaymentForm = () => {
       formdata.append('payment_method', '0');
       formdata.append('price', Number(watch('amount') || 0).toFixed(2));
 
-      if (cardConvenienceFee) {
+      if (cardAmount && cardTransId) {
         const urlFormdata = new FormData();
         urlFormdata.append('acl_role_id', stored?.body?.acl_role_id);
         urlFormdata.append('customer_id', stored?.body?.customer_id);
@@ -1817,6 +1822,7 @@ const PaymentForm = () => {
               convenience_fee={String(watch('convenienceFee') || 0)}
               amount={(Number(watch('amount')) || 0).toFixed(2)}
               amountRequired={true}
+              submitButtonLabel={isSchedule ? undefined : 'Review Payment'}
             />
           )
         )}
@@ -1874,6 +1880,7 @@ const PaymentForm = () => {
               if (showPaymentSummary) setShowPaymentSummary(false);
             }}
             onPay={() => {
+              if (accountLoading) return;
               if (cardBankDetails) {
                 const details = cardBankDetails;
                 setCardBankDetails(null);
@@ -1886,15 +1893,27 @@ const PaymentForm = () => {
             amount={cardAmount ? Number(cardAmount) : Number(amount || cardAmount || 0)}
             fee={cardConvenienceFee ? Number(cardConvenienceFee) : Number(watch('convenienceFee') || 0)}
             cardType={
-              cardConvenienceFee && cardAmount && cardTransId
-                ? 'card'
+              cardAmount && cardTransId
+                ? card_type || 'card'
                 : cardBankDetails
-                  ? cardBankDetails?.cardType ?? cardBankDetails?.ssl_card_short_description ?? (debitType === 'card' ? 'Credit Card' : 'Bank Account')
+                  ? cardBankDetails?.cardType ??
+                    cardBankDetails?.ssl_card_short_description ??
+                    (cardBankDetails?.accountType === 'PC'
+                      ? 'Personal Checking'
+                      : cardBankDetails?.accountType === 'PS'
+                        ? 'Personal Savings'
+                        : cardBankDetails?.accountType === 'BC'
+                          ? 'Business Checking'
+                          : cardBankDetails?.accountType === 'BS'
+                            ? 'Business Savings'
+                            : debitType === 'card'
+                              ? 'Credit Card'
+                              : 'Bank Account')
                   : selectedCardDetails?.card_type || selectedCardDetails?.account_type || 'Bank Account'
             }
             cardLast4={
-              cardConvenienceFee && cardAmount && cardTransId
-                ? maskValue(cardTransId)
+              cardAmount && cardTransId
+                ? maskValue(card_no || cardTransId)
                 : cardBankDetails
                   ? cardBankDetails?.cardNumber ?? cardBankDetails?.ssl_card_number ?? cardBankDetails?.accountNumber ?? cardBankDetails?.last_4 ?? ''
                   : getCardLast4(selectedCardDetails)

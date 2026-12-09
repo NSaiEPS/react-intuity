@@ -163,13 +163,14 @@ api.interceptors.response.use(
 
     // Handle HTTP 401
     if (status === 401) {
+      const cleanUrl = url.split('?')[0];
       if (
-        url !== 'users/login' &&
-        url !== 'login' &&
-        !url.endsWith('/login') &&
-        url !== 'me' &&
-        url !== '/me' &&
-        !url.endsWith('/me')
+        cleanUrl !== 'users/login' &&
+        cleanUrl !== 'login' &&
+        !cleanUrl.endsWith('/login') &&
+        cleanUrl !== 'me' &&
+        cleanUrl !== '/me' &&
+        !cleanUrl.endsWith('/me')
       ) {
         const reason = errorData?.reason || errorData?.body?.reason;
         handleUnauthorizedSession(reason);

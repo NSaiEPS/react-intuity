@@ -39,6 +39,11 @@ const CardSuccess = ({ isOneTimePayment = false, successPage = false }) => {
     return cleaned;
   };
   const convenienceFee = sanitize(searchParams.get("convenience_fee"));
+  const amount = sanitize(searchParams.get("amount"));
+  const transId = sanitize(searchParams.get("transId"));
+  const isPaymentRedirect = Boolean(
+    isOneTimePayment || convenienceFee || amount || transId
+  );
   const worldPlayDetails = getLocalStorage("worldplay-details");
   //console.log("worldPlayDetails", worldPlayDetails);
   useEffect(() => {
@@ -162,7 +167,7 @@ if(!successPage){
     );
 
     const title = isSuccess
-      ? "Payment Successful!"
+      ? "Payment Successful."
       : isPending
       ? "Payment is Almost Complete"
       : "Payment Confirmed";
@@ -236,7 +241,11 @@ if(!successPage){
       <CheckCircle size={80} weight="fill" color="#2e7d32" />
 
       <Typography variant="h5" fontWeight={600}>
-        {convenienceFee ? "Transaction Initiated..." : "Card added successfully"}
+        {isOneTimePayment
+          ? "Payment Successful."
+          : isPaymentRedirect
+            ? "Transaction Initiated..."
+            : "Card added successfully."}
       </Typography>
 
       <Box display="flex" alignItems="center" gap={1} mt={2}>

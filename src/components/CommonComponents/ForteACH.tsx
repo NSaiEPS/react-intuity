@@ -45,6 +45,7 @@ interface ForteACHProps {
   apiLoginId?: string;
   jsUrl?: string;
   environment?: string;
+  submitButtonLabel?: string;
 }
 
 interface BankFormErrors {
@@ -75,6 +76,7 @@ const ForteACH: FC<ForteACHProps> = ({
   apiLoginId: propApiLoginId,
   jsUrl: propJsUrl,
   environment: propEnvironment,
+  submitButtonLabel = "CONTINUE",
 }) => {
   const [authorized, setAuthorized] = useState(false);
   const [routingNumber, setRoutingNumber] = useState("");
@@ -525,7 +527,7 @@ const ForteACH: FC<ForteACHProps> = ({
                   {submitting
                     ? "Processing..."
                     : ready
-                      ? "CONTINUE"
+                      ? submitButtonLabel
                       : "Loading..."}
                 </Button>
               </Grid>
