@@ -203,6 +203,7 @@ export default function OneTimePaymentScreen() {
       amount: amountNum.toFixed(2),
       payment_method_type: paymentMethodType,
       is_one_time_payment: true,
+      alias: companyInfo?.company?.alias,
     };
 
     dispatch(
@@ -238,7 +239,7 @@ export default function OneTimePaymentScreen() {
         secureLocalStorage.setItem("worldplay-details", worldPlayDetails);
       })
     );
-  }, [activeStep, formData.amountToPay, formData.paymentType, formData.cardType, customerDetails?.id, dispatch]);
+  }, [activeStep, formData.amountToPay, formData.paymentType, formData.cardType, customerDetails?.id, companyInfo?.company?.alias, dispatch]);
 
   const validateStep = () => {
     const newErrors: Record<string, string> = {};
