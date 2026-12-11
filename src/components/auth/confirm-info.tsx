@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { Button } from "nsaicomponents";
 
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import { useDispatch, useSelector } from "@/hooks/redux";
 import { useUser } from "@/hooks/use-user";
@@ -81,12 +81,11 @@ export function ConfirmInfoDetails(): React.JSX.Element {
   );
 
   const navigate = useNavigate();
-  const { company } = useParams();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const dispatch = useDispatch();
 
-  const { user, auth, checkSession } = useUser();
+  const { user, checkSession } = useUser();
   const userInfo = useSelector((state: RootState) => state?.Account?.userInfo);
   const raw =
     (user as IntuityUser | null)?.body
@@ -136,28 +135,12 @@ export function ConfirmInfoDetails(): React.JSX.Element {
     dispatch(getConfirmInfo(formData));
   };
 
-  const routeCompany = company && company !== "intuityfe" ? company : undefined;
-  const storedCompanyId = secureLocalStorage.getItem("intuity-companyId") as string | null;
-  const userAlias = stored?.body?.alias;
-  const activeCompany =
-    routeCompany ||
-    (storedCompanyId && storedCompanyId !== "intuityfe" ? storedCompanyId : undefined) ||
-    (typeof userAlias === "string" && userAlias !== "intuityfe" ? userAlias : undefined) ||
-    company ||
-    storedCompanyId ||
-    userAlias ||
-    undefined;
-
   const successCallBack = async (action?: string) => {
-    if (action === "skip" && auth?.must_complete_two_fa) {
-      localDispatch({ type: "TWO_FA_MODAL", payload: true });
-      return;
-    }
     if (action) {
       secureLocalStorage.setItem("is_skipped", action);
     }
     await checkSession?.();
-    navigate(paths.dashboard.overview(activeCompany));
+    navigate(paths.dashboard.overview());
   };
 
   const is2FARequired = Boolean(

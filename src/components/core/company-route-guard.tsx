@@ -65,7 +65,6 @@ export default function CompanyRouteGuard() {
   }
 
   const targetCompany = company || (storedCompanyId as string) || aliasUser?.alias || "intuityfe";
-  const isConfirmSkipped = Boolean(secureLocalStorage.getItem("is_skipped"));
 
   if (auth?.must_complete_two_fa) {
     return (
@@ -77,7 +76,7 @@ export default function CompanyRouteGuard() {
     );
   }
 
-  if (auth?.must_confirm_information && !isConfirmSkipped) {
+  if (auth?.must_confirm_information) {
     return (
       <Navigate
         to={`/${targetCompany}/confirm-information`}
