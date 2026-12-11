@@ -12,7 +12,7 @@ import {
   Stack,
 } from "@mui/material";
 import { Button } from "nsaicomponents";
-import { colors } from "@/utils";
+import { colors, getFirstEmail } from "@/utils";
 // import { X } from "@phosphor-icons/react";
 import VerifyModal from "../CommonComponents/verify-modal";
 import { useDispatch, useSelector } from "@/hooks/redux";
@@ -146,7 +146,7 @@ export default function TwoFAModal({
     ...(isValidPhone(effectivePhone)
       ? [{ value: "phone_call", label: `Phone call (${maskPhone(effectivePhone)})` }]
       : []),
-    { value: "email", label: maskEmail(effectiveEmail) },
+    { value: "email", label: maskEmail(getFirstEmail(effectiveEmail)) },
   ];
 
   return (

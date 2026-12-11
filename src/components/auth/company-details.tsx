@@ -2,7 +2,7 @@
 
 import React, { memo } from "react";
 import { RootState } from "@/state/store";
-import { colors } from "@/utils";
+import { colors, getFirstEmail } from "@/utils";
 import { Box, Link, Typography } from "@mui/material";
 import {  useSelector } from "react-redux";
 import { useLocation } from "react-router";
@@ -56,7 +56,7 @@ const CompanyDetails = memo(function CompanyDetails() {
     ? `${company?.country ?? ""}${company?.phone ?? ""}`.trim()
     : "";
 
-  const email = company?.email ?? "";
+  const email = getFirstEmail(company?.email);
 
   const website = company?.company_website ?? "";
 

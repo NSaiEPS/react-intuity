@@ -9,6 +9,7 @@ import {
 import { getDashboardInfo, getNotificationList, resetDashboardStore } from "@/state/features/dashBoardSlice";
 import { resetPaymentStore } from "@/state/features/paymentSlice";
 import { RootState } from "@/state/store";
+import { getFirstEmail } from "@/utils";
 import { getLocalStorage, IntuityUser, setLocalStorage } from "@/utils/auth";
 import { Avatar, Box, IconButton, Typography } from "@mui/material";
 import ListItemIcon from "@mui/material/ListItemIcon";
@@ -214,7 +215,7 @@ export function AccountMenuList({ onClose, isMobile }: AccountMenuListProps): Re
                 {account.name}
               </Typography>
               <Typography component="span" fontSize={isMobile ? 11 : 13} color="text.secondary">
-                ({account.email})
+                ({getFirstEmail(account.email)})
               </Typography>
               <Typography fontSize={isMobile ? 10 : 11} color="text.secondary" sx={{ mt: 0.5 }}>
                 {account.company_name}

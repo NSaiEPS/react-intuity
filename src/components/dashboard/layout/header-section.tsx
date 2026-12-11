@@ -1,3 +1,4 @@
+import { getFirstEmail } from "@/utils";
 import { StyleSheet, Text, View } from "@react-pdf/renderer";
 import { Svg, Path, Circle } from "@react-pdf/renderer";
 
@@ -103,7 +104,7 @@ const HeaderSection = ({ customerDetails }: any) => (
         <EmailIcon />
       </View>
       <Text style={styles.value}>
-        {customerDetails?.company_email ?? ""}
+        {getFirstEmail(customerDetails?.company_email)}
       </Text>
     </View>
   </View>

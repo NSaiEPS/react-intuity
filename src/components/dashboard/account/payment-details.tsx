@@ -11,7 +11,7 @@ import {
   setConvenienceFee,
 } from '@/state/features/accountSlice';
 import { RootState } from '@/state/store';
-import { colors, CustomerInfo, decryptFunction, getPaymentMethodType, maskValue } from '@/utils';
+import { colors, CustomerInfo, decryptFunction, getFirstEmail, getPaymentMethodType, maskValue } from '@/utils';
 import { getLocalStorage, IntuityUser } from '@/utils/auth';
 import { navigateTo } from '@/utils/navigation';
 import { paths } from '@/utils/paths';
@@ -36,6 +36,8 @@ import {
   TextField,
   Tooltip,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 // Correct hook for App Router
@@ -237,7 +239,10 @@ export const getCardKey = (card: CardDetails | any | null | undefined): string =
   return String(card.id ?? card.card_token ?? card.card_id ?? card.card_number ?? card.bank_account_number ?? '');
 };
 
-export const formatPaymentMethodLabel = (method: CardDetails | any | null | undefined): string => {
+export const formatPaymentMethodLabel = (
+  method: CardDetails | any | null | undefined,
+  compact = false
+): string => {
   if (!method) return 'Saved Payment Method';
   const isBank = Boolean(
     method?.bank_account_number ||
@@ -253,7 +258,8 @@ export const formatPaymentMethodLabel = (method: CardDetails | any | null | unde
   );
   const type = method?.card_type || method?.account_type || method?.brand || (isBank ? 'Bank Account' : 'Card');
   const last4 = getCardLast4(method) || method?.last4 || '';
-  return `${type}${last4 ? ` ending in ${last4}` : ''}`;
+  if (!last4) return String(type);
+  return compact ? `${type} ... ${last4}` : `${type} ending in ${last4}`;
 };
 
 const PaymentForm = () => {
@@ -274,6 +280,8 @@ const PaymentForm = () => {
     },
   });
 
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [paymentType, setPaymentType] = useState<'saved' | 'no-save'>('saved');
   const [isAmountFocused, setIsAmountFocused] = React.useState(false);
   const [isFeeLoading, setIsFeeLoading] = useState(false);
@@ -361,7 +369,7 @@ const PaymentForm = () => {
   useEffect(() => {
     if (CustomerInfo?.acctnum) {
       setValue('name', CustomerInfo?.customer_name);
-      setValue('email', CustomerInfo?.email);
+      setValue('email', getFirstEmail(CustomerInfo?.email));
       setHasUserChangedPaymentType(false);
     }
     if (CustomerInfo?.company_id) {
@@ -1362,6 +1370,10 @@ const PaymentForm = () => {
               p: { xs: 2, sm: 3 },
               mb: 3,
               backgroundColor: '#ffffff',
+              width: '100%',
+              maxWidth: '100%',
+              minWidth: 0,
+              boxSizing: 'border-box',
             }}
           >
             <Typography sx={{ fontWeight: 'bold', fontSize: '18px', color: '#172D56', mb: 2 }}>
@@ -1370,7 +1382,7 @@ const PaymentForm = () => {
 
             {/* SCENARIO B: Customer HAS Saved Payment Method(s) */}
             {hasSavedPaymentMethods ? (
-              <Box>
+              <Box sx={{ width: '100%', maxWidth: '100%', minWidth: 0 }}>
                 <RadioGroup
                   value={paymentType}
                   onChange={(e) => {
@@ -1378,18 +1390,38 @@ const PaymentForm = () => {
                     setHasUserChangedPaymentType(true);
                     setPaymentType(val);
                   }}
+                  sx={{ width: '100%', maxWidth: '100%', minWidth: 0, flexWrap: 'nowrap' }}
                 >
                   {/* Option 1: Use a Saved Payment Method */}
-                  <Box sx={{ mb: 2 }}>
+                  <Box sx={{ mb: 2, width: '100%', maxWidth: '100%', minWidth: 0 }}>
                     <FormControlLabel
                       value="saved"
-                      control={<Radio color="primary" sx={{ p: '9px' }} />}
+                      control={<Radio color="primary" sx={{ p: '9px', flexShrink: 0 }} />}
                       label={
-                        <Typography sx={{ fontWeight: 700, fontSize: '15px', color: '#172D56' }}>
+                        <Typography
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: '15px',
+                            color: '#172D56',
+                            pt: '9px',
+                            overflowWrap: 'break-word',
+                          }}
+                        >
                           Use a Saved Payment Method
                         </Typography>
                       }
-                      sx={{ m: 0, mr: 0, alignItems: 'center' }}
+                      sx={{
+                        m: 0,
+                        mr: 0,
+                        alignItems: 'flex-start',
+                        width: '100%',
+                        maxWidth: '100%',
+                        minWidth: 0,
+                        '& .MuiFormControlLabel-label': {
+                          flex: 1,
+                          minWidth: 0,
+                        },
+                      }}
                     />
 
                     {/* Saved Payment Method Dropdown + Add/Edit Button */}
@@ -1403,9 +1435,21 @@ const PaymentForm = () => {
                           mt: 1.5,
                           ml: { xs: 0, sm: 4 },
                           width: { xs: '100%', sm: 'calc(100% - 32px)' },
+                          maxWidth: { xs: '100%', sm: 'calc(100% - 32px)' },
+                          minWidth: 0,
+                          boxSizing: 'border-box',
                         }}
                       >
-                        <FormControl size="small" sx={{ flex: 1, minWidth: { xs: '100%', sm: 280 } }}>
+                        <FormControl
+                          size="small"
+                          fullWidth
+                          sx={{
+                            flex: { xs: '0 0 auto', sm: 1 },
+                            width: { xs: '100%', sm: 'auto' },
+                            maxWidth: '100%',
+                            minWidth: 0,
+                          }}
+                        >
                           <InputLabel id="saved-payment-method-select-label">Saved Payment Method</InputLabel>
                           <Select
                             labelId="saved-payment-method-select-label"
@@ -1417,6 +1461,13 @@ const PaymentForm = () => {
                               if (chosen) {
                                 setSelectedCardDetails(chosen);
                               }
+                            }}
+                            MenuProps={{
+                              PaperProps: {
+                                sx: {
+                                  maxWidth: 'calc(100vw - 32px)',
+                                },
+                              },
                             }}
                             renderValue={(selectedKey) => {
                               const chosen =
@@ -1430,21 +1481,32 @@ const PaymentForm = () => {
                                 chosen?.default_payment === '1'
                               );
                               return (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: { xs: 0.75, sm: 1.5 },
+                                    width: '100%',
+                                    minWidth: 0,
+                                    overflow: 'hidden',
+                                  }}
+                                >
                                   <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
                                     {renderCardBrand(chosen?.card_type ?? chosen?.account_type)}
                                   </Box>
                                   <Typography
                                     sx={{
-                                      fontSize: '14px',
+                                      fontSize: { xs: '13px', sm: '14px' },
                                       color: '#2C3E50',
                                       fontWeight: 500,
+                                      flex: 1,
+                                      minWidth: 0,
                                       overflow: 'hidden',
                                       textOverflow: 'ellipsis',
                                       whiteSpace: 'nowrap',
                                     }}
                                   >
-                                    {formatPaymentMethodLabel(chosen)}
+                                    {formatPaymentMethodLabel(chosen, isMobile)}
                                   </Typography>
                                   {isDefault && (
                                     <Box
@@ -1453,7 +1515,7 @@ const PaymentForm = () => {
                                         color: '#117A65',
                                         fontSize: '11px',
                                         fontWeight: 'bold',
-                                        px: 1,
+                                        px: { xs: 0.75, sm: 1 },
                                         py: 0.2,
                                         borderRadius: '4px',
                                         flexShrink: 0,
@@ -1470,10 +1532,20 @@ const PaymentForm = () => {
                             sx={{
                               backgroundColor: '#ffffff',
                               borderRadius: '8px',
+                              width: '100%',
+                              maxWidth: '100%',
+                              minWidth: 0,
+                              boxSizing: 'border-box',
                               '& .MuiSelect-select': {
                                 display: 'flex',
                                 alignItems: 'center',
                                 py: '8.5px',
+                                pl: { xs: 1, sm: 1.75 },
+                                pr: { xs: '26px !important', sm: '32px !important' },
+                                minWidth: 0,
+                                width: '100%',
+                                overflow: 'hidden',
+                                boxSizing: 'border-box',
                               },
                             }}
                           >
@@ -1489,12 +1561,23 @@ const PaymentForm = () => {
                               );
                               return (
                                 <MenuItem key={key} value={key} sx={{ py: 1 }}>
-                                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: '100%' }}>
+                                  <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, width: '100%', minWidth: 0 }}>
                                     <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
                                       {renderCardBrand(card?.card_type ?? card?.account_type)}
                                     </Box>
-                                    <Typography sx={{ fontSize: '14px', color: '#2C3E50', fontWeight: 500, flex: 1 }}>
-                                      {formatPaymentMethodLabel(card)}
+                                    <Typography
+                                      sx={{
+                                        fontSize: '14px',
+                                        color: '#2C3E50',
+                                        fontWeight: 500,
+                                        flex: 1,
+                                        minWidth: 0,
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        whiteSpace: 'nowrap',
+                                      }}
+                                    >
+                                      {formatPaymentMethodLabel(card, isMobile)}
                                     </Typography>
                                     {isDefault && (
                                       <Box
@@ -1534,6 +1617,9 @@ const PaymentForm = () => {
                             fontSize: '13px',
                             px: 2.5,
                             height: '40px',
+                            width: { xs: '100%', sm: 'auto' },
+                            maxWidth: '100%',
+                            boxSizing: 'border-box',
                             borderRadius: '8px',
                             backgroundColor: colors.blue,
                             '&:hover': {
@@ -1551,16 +1637,30 @@ const PaymentForm = () => {
 
                   {/* Option 2: Pay This Bill Only (Do Not Save Payment Method) */}
                   {!isSchedule && (
-                    <Box sx={{ display: 'flex', alignItems: 'flex-start', mt: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'flex-start', mt: 1, width: '100%', maxWidth: '100%', minWidth: 0 }}>
                       <FormControlLabel
                         value="no-save"
-                        control={<Radio color="primary" sx={{ p: '9px', mt: '-2px' }} />}
+                        control={<Radio color="primary" sx={{ p: '9px', flexShrink: 0 }} />}
                         label={
-                          <Box sx={{ ml: 0.5, mt: -0.25 }}>
-                            <Typography sx={{ fontWeight: 700, fontSize: '15px', color: '#172D56' }}>
+                          <Box sx={{ pt: '9px', minWidth: 0, width: '100%' }}>
+                            <Typography
+                              sx={{
+                                fontWeight: 700,
+                                fontSize: '15px',
+                                color: '#172D56',
+                                overflowWrap: 'break-word',
+                              }}
+                            >
                               Pay This Bill Only (Do Not Save Payment Method)
                             </Typography>
-                            <Typography sx={{ fontSize: '13px', color: '#7F8C8D', mt: 0.5 }}>
+                            <Typography
+                              sx={{
+                                fontSize: '13px',
+                                color: '#7F8C8D',
+                                mt: 0.5,
+                                overflowWrap: 'break-word',
+                              }}
+                            >
                               Enter payment details for this transaction only.
                             </Typography>
                           </Box>
@@ -1569,6 +1669,13 @@ const PaymentForm = () => {
                           alignItems: 'flex-start',
                           m: 0,
                           mr: 0,
+                          width: '100%',
+                          maxWidth: '100%',
+                          minWidth: 0,
+                          '& .MuiFormControlLabel-label': {
+                            flex: 1,
+                            minWidth: 0,
+                          },
                         }}
                       />
                     </Box>
@@ -1599,10 +1706,14 @@ const PaymentForm = () => {
                         display: 'flex',
                         flexDirection: { xs: 'column', sm: 'row' },
                         justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: { xs: 1.5, sm: 0 },
+                        alignItems: { xs: 'stretch', sm: 'center' },
+                        gap: { xs: 1.5, sm: 2 },
                         mt: 3,
                         pt: 1,
+                        width: '100%',
+                        maxWidth: '100%',
+                        minWidth: 0,
+                        boxSizing: 'border-box',
                       }}
                     >
                       <Button
@@ -1611,10 +1722,12 @@ const PaymentForm = () => {
                         sx={{
                           color: colors.blue,
                           borderColor: colors.blue,
-                          px: 4,
+                          px: { xs: 2, sm: 4 },
                           height: '41px',
                           borderRadius: '8px',
                           width: { xs: '100%', sm: 'auto' },
+                          maxWidth: '100%',
+                          boxSizing: 'border-box',
                         }}
                       >
                         Back
@@ -1629,7 +1742,7 @@ const PaymentForm = () => {
                         }}
                         variant="contained"
                         sx={{
-                          px: 4,
+                          px: { xs: 2, sm: 4 },
                           height: '41px',
                           borderRadius: '8px',
                           fontWeight: 'bold',
@@ -1638,6 +1751,8 @@ const PaymentForm = () => {
                             backgroundColor: colors['blue.3'],
                           },
                           width: { xs: '100%', sm: 'auto' },
+                          maxWidth: '100%',
+                          boxSizing: 'border-box',
                         }}
                       >
                         {isSchedule ? 'Schedule a Payment' : 'CONFIRM PAYMENT'}
@@ -1648,7 +1763,7 @@ const PaymentForm = () => {
               </Box>
             ) : (
               /* SCENARIO A: Customer Has NO Saved Payment Methods */
-              <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', maxWidth: '100%', minWidth: 0 }}>
                 <FormControlLabel
                   control={
                     <Checkbox
@@ -1658,8 +1773,8 @@ const PaymentForm = () => {
                     />
                   }
                   label={
-                    <Box>
-                      <Typography sx={{ color: 'text.primary', fontSize: '15px', fontWeight: 600 }}>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography sx={{ color: 'text.primary', fontSize: '15px', fontWeight: 600, overflowWrap: 'break-word' }}>
                         Save payment method for future payments
                       </Typography>
                       <Typography
@@ -1667,6 +1782,7 @@ const PaymentForm = () => {
                           color: 'text.secondary',
                           fontSize: '13px',
                           fontStyle: 'italic',
+                          overflowWrap: 'break-word',
                         }}
                       >
                         You can manage or remove it in Payment Methods
@@ -1674,16 +1790,25 @@ const PaymentForm = () => {
                     </Box>
                   }
                   sx={{
+                    m: 0,
                     mb: 2,
                     alignItems: 'flex-start',
+                    width: '100%',
+                    maxWidth: '100%',
+                    minWidth: 0,
+                    '& .MuiFormControlLabel-label': {
+                      flex: 1,
+                      minWidth: 0,
+                    },
                   }}
                 />
 
-                <Box component={Paper} variant="outlined" sx={{ p: 2, mb: 2, borderRadius: '8px' }}>
+                <Box component={Paper} variant="outlined" sx={{ p: 2, mb: 2, borderRadius: '8px', width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
                   <RadioGroup
                     row
                     value={debitType}
                     onChange={(e) => setDebitType(e.target.value as 'card' | 'bank_account')}
+                    sx={{ width: '100%', maxWidth: '100%', minWidth: 0 }}
                   >
                     <FormControlLabel value="card" control={<Radio />} label="Credit Card" />
                     <FormControlLabel
@@ -1712,8 +1837,9 @@ const PaymentForm = () => {
                                   top: '30px',
                                   left: '50%',
                                   transform: 'translateX(-50%)',
-                                  width: 350,
-                                  height: 350,
+                                  width: { xs: 240, sm: 350 },
+                                  height: { xs: 240, sm: 350 },
+                                  maxWidth: 'calc(100vw - 48px)',
                                   borderRadius: 2,
                                   boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
                                   zIndex: 999,
@@ -1741,12 +1867,15 @@ const PaymentForm = () => {
                   borderRadius: '8px',
                   ml: { xs: 0, sm: 4 },
                   width: { xs: '100%', sm: 'calc(100% - 32px)' },
+                  maxWidth: { xs: '100%', sm: 'calc(100% - 32px)' },
+                  boxSizing: 'border-box',
                 }}
               >
                 <RadioGroup
                   row
                   value={debitType}
                   onChange={(e) => setDebitType(e.target.value as 'card' | 'bank_account')}
+                  sx={{ width: '100%', maxWidth: '100%', minWidth: 0 }}
                 >
                   <FormControlLabel value="card" control={<Radio />} label="Credit Card" />
                   <FormControlLabel
@@ -1775,8 +1904,9 @@ const PaymentForm = () => {
                                 top: '30px',
                                 left: '50%',
                                 transform: 'translateX(-50%)',
-                                width: 350,
-                                height: 350,
+                                width: { xs: 240, sm: 350 },
+                                height: { xs: 240, sm: 350 },
+                                maxWidth: 'calc(100vw - 48px)',
                                 borderRadius: 2,
                                 boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
                                 zIndex: 999,

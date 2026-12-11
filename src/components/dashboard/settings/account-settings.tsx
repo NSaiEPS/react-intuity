@@ -2,7 +2,7 @@ import * as React from "react";
 import { updateAccountInfo } from "@/state/features/accountSlice";
 import { getDashboardInfo, setRouteChecker } from "@/state/features/dashBoardSlice";
 import { RootState } from "@/state/store";
-import { colors, CustomerInfo } from "@/utils";
+import { colors, CustomerInfo, getFirstEmail } from "@/utils";
 import { getLocalStorage, IntuityUser } from "@/utils/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -49,8 +49,9 @@ export function AccountSettingsForm(): React.JSX.Element {
   const stored: IntuityUser | null =
     typeof raw === "object" && raw !== null ? (raw as IntuityUser) : null;
 
-  const currentUsername =
-    userInfo?.loginID || stored?.body?.email || userInfo?.email || "";
+  const currentUsername = getFirstEmail(
+    userInfo?.loginID || stored?.body?.email || userInfo?.email
+  );
 
   const {
     register,

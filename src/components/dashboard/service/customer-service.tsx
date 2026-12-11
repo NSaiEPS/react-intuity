@@ -1,7 +1,7 @@
 import * as React from "react";
 import { contactCustomerService } from "@/state/features/accountSlice";
 import { RootState } from "@/state/store";
-import { colors, fileToBase64, formatUSPhone, US_STATES } from "@/utils";
+import { colors, fileToBase64, formatUSPhone, getFirstEmail, US_STATES } from "@/utils";
 import { getLocalStorage, IntuityUser } from "@/utils/auth";
 import { toast } from "@/lib/custom-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -343,7 +343,7 @@ export function CustomerDetailsForm(): React.JSX.Element {
   const rightColFields = [
     {
       label: "Email",
-      value: customerData?.email || "-",
+      value: getFirstEmail(customerData?.email) || "-",
       icon: EnvelopeSimple,
     },
     {

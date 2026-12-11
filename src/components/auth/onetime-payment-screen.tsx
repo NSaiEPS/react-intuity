@@ -7,7 +7,7 @@ import {
   setOneTimePaymentInfo,
 } from "@/state/features/accountSlice";
 import { RootState } from "@/state/store";
-import { colors, getPaymentMethodType, maskValue } from "@/utils";
+import { colors, getFirstEmail, getPaymentMethodType, maskValue } from "@/utils";
 import PaymentSummaryModal from "../dashboard/overview/payment-summary-modal";
 // @react-pdf/renderer is 1.46 MB — loaded only when user requests a PDF preview
 import {
@@ -107,18 +107,23 @@ export default function OneTimePaymentScreen() {
 
   const [formData, setFormData] = useState(
     () =>
-      snapshot.current?.formData ?? {
-        accountNo: "",
-        invoiceAmount: "",
-        name: "",
-        email: "",
-        amountToPay: "",
-        convenienceFee: "",
-        totalPayment: "",
-        paymentType: "card",
-        street: "",
-        cardType: "",
-      }
+      snapshot.current?.formData
+        ? {
+            ...snapshot.current.formData,
+            email: getFirstEmail(snapshot.current.formData.email),
+          }
+        : {
+            accountNo: "",
+            invoiceAmount: "",
+            name: "",
+            email: "",
+            amountToPay: "",
+            convenienceFee: "",
+            totalPayment: "",
+            paymentType: "card",
+            street: "",
+            cardType: "",
+          }
   );
   const [customerDetails, setCustomerDetails] = useState<any>(
     () => snapshot.current?.customerDetails ?? {}
@@ -320,18 +325,19 @@ export default function OneTimePaymentScreen() {
             body?.amount_to_pay !== undefined && body?.amount_to_pay !== null
               ? body.amount_to_pay
               : (res?.balance ?? 0);
+          const displayEmail = getFirstEmail(res?.email);
           setFormData((prev) => ({
             ...prev,
             name: res?.customer_name,
-            email: res?.email,
+            email: displayEmail,
             convenienceFee: "0",
             totalPayment: "0",
             street: res?.service_address,
             amountToPay: String(rawAmountToPay),
           }));
-          if (res?.email) {
+          if (displayEmail) {
             try {
-              sessionStorage.setItem("guest-confirmation-email", res.email);
+              sessionStorage.setItem("guest-confirmation-email", displayEmail);
             } catch { }
           }
           handleNext();

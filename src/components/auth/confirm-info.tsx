@@ -1,7 +1,7 @@
 import React, { useEffect, useReducer } from "react";
 import { getConfirmInfo } from "@/state/features/accountSlice";
 import { RootState } from "@/state/store";
-import { boarderRadius, colors } from "@/utils";
+import { boarderRadius, colors, getFirstEmail } from "@/utils";
 import { getLocalStorage, IntuityUser } from "@/utils/auth";
 import type { CustomerAccount } from "@/types/domain";
 import {
@@ -264,7 +264,7 @@ export function ConfirmInfoDetails(): React.JSX.Element {
                         variant="body1"
                         sx={{ fontWeight: "bold", mt: 1 }}
                       >
-                        {account.email}
+                        {getFirstEmail(account.email)}
                       </Typography>
                       <Typography
                         onClick={() => {

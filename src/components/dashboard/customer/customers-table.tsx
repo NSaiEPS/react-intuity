@@ -1,5 +1,5 @@
 import * as React from "react";
-import { boarderRadius } from "@/utils";
+import { boarderRadius, getFirstEmail } from "@/utils";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -117,7 +117,7 @@ export function CustomersTable({
                       <Typography variant="subtitle2">{row.name}</Typography>
                     </Stack>
                   </TableCell>
-                  <TableCell>{row.email}</TableCell>
+                  <TableCell>{getFirstEmail(row.email)}</TableCell>
                   <TableCell>
                     {row.address.city}, {row.address.state},{" "}
                     {row.address.country}

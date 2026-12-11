@@ -3,7 +3,7 @@ import * as React from "react";
 import { useNavigate } from "react-router-dom";
 
 import { RootState } from "@/state/store";
-import { colors } from "@/utils";
+import { colors, getFirstEmail } from "@/utils";
 import { getLocalStorage } from "@/utils/auth";
 import { Typography } from "@mui/material";
 import Avatar from "@mui/material/Avatar";
@@ -262,7 +262,7 @@ export function MainNav(): React.JSX.Element {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {loginID}
+                  {getFirstEmail(loginID)}
                   {/* {updated_email} */}
                 </Typography>
               </Box>

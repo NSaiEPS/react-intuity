@@ -1,6 +1,6 @@
 import * as React from "react";
 import { RootState } from "@/state/store";
-import { boarderRadius } from "@/utils";
+import { boarderRadius, getFirstEmail } from "@/utils";
 import { getLocalStorage } from "@/utils/auth";
 import Avatar from "@mui/material/Avatar";
 import Card from "@mui/material/Card";
@@ -45,7 +45,7 @@ export function AccountInfo(): React.JSX.Element {
     },
     {
       label: "Email",
-      value: accountInfo?.customer_data?.[0]?.email,
+      value: getFirstEmail(accountInfo?.customer_data?.[0]?.email),
       icon: EnvelopeSimple,
     },
     {

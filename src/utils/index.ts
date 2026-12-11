@@ -11,6 +11,7 @@ export {
   fileToBase64,
   formatCurrency,
   formatUSPhone,
+  getFirstEmail,
   US_STATES,
 } from "./formatters";
 export { dummyCountriesList } from "./countries";

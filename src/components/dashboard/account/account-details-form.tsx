@@ -4,7 +4,7 @@ import {
   updateAccountCustomerInfo,
 } from "@/state/features/accountSlice";
 import { RootState } from "@/state/store";
-import { colors, fileToBase64 } from "@/utils";
+import { colors, fileToBase64, getFirstEmail } from "@/utils";
 import { getLocalStorage, IntuityUser } from "@/utils/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -94,7 +94,7 @@ export function AccountDetailsForm(): React.JSX.Element {
       billing_address: customer.address || "",
       primary_phone: customer.phone || "",
       alt_phone: customer.phone2 || "",
-      email: customer.email || "",
+      email: getFirstEmail(customer.email),
       role: customer.role || "owner",
       comment: customer.comment || "",
     },
@@ -191,7 +191,7 @@ export function AccountDetailsForm(): React.JSX.Element {
         billing_address: customer.address || "",
         primary_phone: customer.phone || "",
         alt_phone: customer.phone2 || "",
-        email: customer.email || "",
+        email: getFirstEmail(customer.email),
         role: customer.role || "owner",
         comment: customer.comment || "",
       });
@@ -317,7 +317,7 @@ export function AccountDetailsForm(): React.JSX.Element {
     },
     {
       label: "Email",
-      value: accountInfo?.customer_data?.[0]?.email,
+      value: getFirstEmail(accountInfo?.customer_data?.[0]?.email),
     },
   ];
 

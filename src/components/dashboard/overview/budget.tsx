@@ -2,7 +2,7 @@ import * as React from "react";
 import { useNavigate } from "react-router-dom"; // Correct hook for App Router
 
 import { RootState } from "@/state/store";
-import { boarderRadius, colors } from "@/utils";
+import { boarderRadius, colors, getFirstEmail } from "@/utils";
 import { Box, Button, CardActions } from "@mui/material";
 import Avatar from "@mui/material/Avatar";
 import Card from "@mui/material/Card";
@@ -115,7 +115,7 @@ export function Budget({
                     fontWeight: 500,
                   }}
                 >
-                  {email ?? ""}
+                  {getFirstEmail(email)}
                 </Typography>
               </Stack>
             </Stack>
@@ -127,7 +127,7 @@ export function Budget({
                 />
                 <IconCards
                   type={"Envelope"}
-                  href={company?.email ? `mailto:${company.email}` : undefined}
+                  href={company?.email ? `mailto:${getFirstEmail(company.email)}` : undefined}
                 />
               </Stack>
             )}

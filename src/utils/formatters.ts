@@ -122,6 +122,17 @@ export const formatUSPhone = (value?: string | number | null): string => {
   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
 };
 
+/**
+ * Extracts and returns only the first email address from a potentially semicolon-separated
+ * string, trimming leading and trailing whitespace.
+ */
+export const getFirstEmail = (value?: string | null): string => {
+  if (value === null || value === undefined) return "";
+  const str = String(value).trim();
+  if (!str) return "";
+  return str.split(";").map((part) => part.trim()).find(Boolean) ?? "";
+};
+
 export interface USStateOption {
   code: string;
   name: string;

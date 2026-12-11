@@ -1,4 +1,5 @@
 import React from "react";
+import { getFirstEmail } from "@/utils";
 import { Box, Grid, Typography } from "@mui/material";
 
 interface HeaderSectionProps {
@@ -165,7 +166,7 @@ const HeaderSectionReact: React.FC<HeaderSectionProps> = ({
             flexDirection: "column"
           }}
         >
-          {customerDetails?.company_email ?? ""}
+          {getFirstEmail(customerDetails?.company_email)}
         </Typography>
       </Grid>
     </Grid>

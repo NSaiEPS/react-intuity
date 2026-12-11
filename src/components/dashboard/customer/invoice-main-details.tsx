@@ -1,6 +1,6 @@
 import * as React from "react";
 import { RootState } from "@/state/store";
-import { colors, formatToMMDDYYYY, UtilityItem } from "@/utils";
+import { colors, formatToMMDDYYYY, getFirstEmail, UtilityItem } from "@/utils";
 import {
   Box,
   Divider,
@@ -92,7 +92,7 @@ export const InvoiceMainDetails = () => {
             Billing address: {customer?.address}, {customer?.city}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Email: {customer?.email}
+            Email: {getFirstEmail(customer?.email)}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             Phone: {customer?.phone}

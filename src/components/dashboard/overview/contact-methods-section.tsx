@@ -1,4 +1,5 @@
 import * as React from "react";
+import { getFirstEmail } from "@/utils";
 import {
   Box,
   Grid,
@@ -145,7 +146,9 @@ export function ContactMethodsSection({
                       }`}
                     </Link>
                   ) : (
-                    contact.value
+                    contact.type === "email"
+                      ? getFirstEmail(contact.value)
+                      : contact.value
                   )}
                 </Typography>
 

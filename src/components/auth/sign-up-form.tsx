@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { registerApiRequest } from "@/state/features/accountSlice";
-import { colors } from "@/utils";
+import { colors, getFirstEmail } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Stack, Typography } from "@mui/material";
 import { Button } from "nsaicomponents";
@@ -31,6 +31,12 @@ const isValidEmailFormat = (email: unknown): boolean => {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
 };
 
+const extractValidFirstEmail = (rawEmail: unknown): string => {
+  if (typeof rawEmail !== "string") return "";
+  const first = getFirstEmail(rawEmail);
+  return isValidEmailFormat(first) ? first : "";
+};
+
 function getAvailableEmail(
   compResp?: any,
   oneTimeInfo?: any,
@@ -38,19 +44,20 @@ function getAvailableEmail(
 ): string {
   // 1. Direct sessionStorage / localStorage key for guest confirmation email
   try {
-    const directEmail =
+    const directEmail = extractValidFirstEmail(
       sessionStorage.getItem("guest-confirmation-email") ||
       sessionStorage.getItem("guest-payment-email") ||
-      localStorage.getItem("guest-confirmation-email");
-    if (isValidEmailFormat(directEmail)) {
-      return (directEmail as string).trim();
+      localStorage.getItem("guest-confirmation-email")
+    );
+    if (directEmail) {
+      return directEmail;
     }
   } catch {
     // Ignore storage parse errors
   }
 
   // 2. Company response from registration step 1 / step 2 API
-  const compEmail =
+  const compEmail = extractValidFirstEmail(
     compResp?.email ||
     compResp?.customer?.email ||
     compResp?.notification_email ||
@@ -58,18 +65,20 @@ function getAvailableEmail(
     compResp?.user_email ||
     compResp?.customer_details?.email ||
     compResp?.details?.email ||
-    compResp?.data?.email;
-  if (isValidEmailFormat(compEmail)) {
-    return (compEmail as string).trim();
+    compResp?.data?.email
+  );
+  if (compEmail) {
+    return compEmail;
   }
 
   // 3. Redux oneTimePaymentInfo from Pay as Guest
-  const reduxEmail =
+  const reduxEmail = extractValidFirstEmail(
     oneTimeInfo?.customer?.email ||
     oneTimeInfo?.email ||
-    oneTimeInfo?.customer_email;
-  if (isValidEmailFormat(reduxEmail)) {
-    return (reduxEmail as string).trim();
+    oneTimeInfo?.customer_email
+  );
+  if (reduxEmail) {
+    return reduxEmail;
   }
 
   // 4. Session storage guest-payment-state snapshot
@@ -77,14 +86,15 @@ function getAvailableEmail(
     const raw = sessionStorage.getItem("guest-payment-state");
     if (raw) {
       const parsed = JSON.parse(raw);
-      const sessionEmail =
+      const sessionEmail = extractValidFirstEmail(
         parsed?.formData?.email ||
         parsed?.customerDetails?.email ||
         parsed?.customerDetails?.customer?.email ||
         parsed?.oneTimeData?.customer?.email ||
-        parsed?.oneTimeData?.email;
-      if (isValidEmailFormat(sessionEmail)) {
-        return (sessionEmail as string).trim();
+        parsed?.oneTimeData?.email
+      );
+      if (sessionEmail) {
+        return sessionEmail;
       }
     }
   } catch {
@@ -94,21 +104,23 @@ function getAvailableEmail(
   // 5. Existing local/secure storage user/customer information
   try {
     const custInfo = getLocalStorage("intuity-customerInfo") as any;
-    if (custInfo && isValidEmailFormat(custInfo?.email)) {
-      return custInfo.email.trim();
+    const custEmail = extractValidFirstEmail(custInfo?.email);
+    if (custEmail) {
+      return custEmail;
     }
     const intuityUser = getLocalStorage("intuity-user") as any;
-    const userEmail = intuityUser?.email || intuityUser?.body?.email;
-    if (isValidEmailFormat(userEmail)) {
-      return userEmail.trim();
+    const userEmail = extractValidFirstEmail(intuityUser?.email || intuityUser?.body?.email);
+    if (userEmail) {
+      return userEmail;
     }
   } catch {
     // Ignore storage parse errors
   }
 
   // 6. Portal Username (if the user entered an email in Step 2)
-  if (portalUsername && isValidEmailFormat(portalUsername)) {
-    return portalUsername.trim();
+  const portalEmail = extractValidFirstEmail(portalUsername);
+  if (portalEmail) {
+    return portalEmail;
   }
 
   return "";

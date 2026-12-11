@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { updateAccountInfo, updateVoicePreference } from "@/state/features/accountSlice";
 import { getDashboardInfo } from "@/state/features/dashBoardSlice";
 import { RootState } from "@/state/store";
-import { colors, CustomerInfo } from "@/utils";
+import { colors, CustomerInfo, getFirstEmail } from "@/utils";
 import { getLocalStorage, updateLocalStorageValue, IntuityUser } from "@/utils/auth";
 import {
   Box,
@@ -179,7 +179,7 @@ function NotificationsSettings() {
   const [contacts, setContacts] = useState<ContactMethod[]>([
     {
       type: "email",
-      value: preferences?.email,
+      value: getFirstEmail(preferences?.email),
       verified: preferences?.email_updated_date == 1,
     }, {
       type: "phone",
@@ -193,7 +193,7 @@ function NotificationsSettings() {
       setContacts([
         {
           type: "email",
-          value: notificationPreferenceDetails?.email || "",
+          value: getFirstEmail(notificationPreferenceDetails?.email),
           verified: notificationPreferenceDetails?.email_updated_date == 1,
         },
         {
@@ -318,7 +318,7 @@ function NotificationsSettings() {
       },
       {
         type: "email",
-        value: res?.email || "",
+        value: getFirstEmail(res?.email),
         verified: res?.email_updated_date == 1,
       },
     ]);

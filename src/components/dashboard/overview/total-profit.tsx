@@ -2,7 +2,7 @@ import * as React from "react";
 import { useNavigate } from "react-router-dom";
 
 import { RootState } from "@/state/store";
-import { boarderRadius, formatToMMDDYYYY } from "@/utils";
+import { boarderRadius, formatToMMDDYYYY, getFirstEmail } from "@/utils";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";
@@ -48,7 +48,7 @@ export function TotalProfit({
 
   const companyDetails = {
     phone: company?.phone || aliasUser?.phone || "",
-    email: company?.email || aliasUser?.email || "",
+    email: getFirstEmail(company?.email || aliasUser?.email),
     website:
       company?.company_website_URL ||
       company?.company_website ||

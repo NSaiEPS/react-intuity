@@ -1,4 +1,4 @@
-import { UtilityItem } from "@/utils";
+import { getFirstEmail, UtilityItem } from "@/utils";
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import HeaderSection from "./header-section";
 
@@ -770,7 +770,7 @@ export default function AllInOneInvoicePdfDocument({
                 : ""}
             </Text>
             <Text style={{ fontSize: 10, color: "#666" ,marginBottom: 4, paddingHorizontal : 3}}>
-              Email: {customer?.email || ""}
+              Email: {getFirstEmail(customer?.email)}
             </Text>
             <Text style={{ fontSize: 10, color: "#666" ,marginBottom: 4, paddingHorizontal : 3}}>
               Phone: {customer?.phone || ""}

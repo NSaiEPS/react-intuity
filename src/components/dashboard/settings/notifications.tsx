@@ -5,7 +5,7 @@ import {
 } from "@/state/features/accountSlice";
 import { getDashboardInfo } from "@/state/features/dashBoardSlice";
 import { RootState } from "@/state/store";
-import { boarderRadius, colors, CustomerInfo } from "@/utils";
+import { boarderRadius, colors, CustomerInfo, getFirstEmail } from "@/utils";
 import { getLocalStorage, updateLocalStorageValue, IntuityUser } from "@/utils/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -197,7 +197,7 @@ export function Notifications(): React.JSX.Element {
 
       reset((prev) => ({
         ...prev,
-        email: notificationPreferenceDetails?.email,
+        email: getFirstEmail(notificationPreferenceDetails?.email),
         // phone: notificationPreferenceDetails?.phone_no,
         phone:
           notificationPreferenceDetails?.phone_no &&
@@ -359,7 +359,7 @@ export function Notifications(): React.JSX.Element {
               <Button
                 disabled={
                   (accountLoading && userUpdating === "email") ||
-                  watch("email") === notificationPreferenceDetails?.email
+                  watch("email") === getFirstEmail(notificationPreferenceDetails?.email)
                 }
                 loading={accountLoading && userUpdating === "email"}
                 variant="contained"

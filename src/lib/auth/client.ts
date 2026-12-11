@@ -90,6 +90,11 @@ class AuthClient {
         data = null;
       }
 
+      if (data?.body?.redirect_to_zend && data.body.redirect_url) {
+        window.location.href = data.body.redirect_url;
+        return {};
+      }
+
       // Check for failure cases:
       // 1. HTTP error (!res.ok)
       // 2. Explicit status: false

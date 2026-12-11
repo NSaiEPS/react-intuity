@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Box, Grid, Typography } from "@mui/material";
-import { formatToMMDDYYYY } from "@/utils";
+import { formatToMMDDYYYY, getFirstEmail } from "@/utils";
 
 interface InvoiceToBoxProps {
   customer?: {
@@ -35,7 +35,7 @@ export function InvoiceToBox({ customer, billingDate, totalDue }: InvoiceToBoxPr
           Billing address: {customer?.address}, {customer?.city}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ fontSize: "16px", mt: 0.7 }}>
-          Email: {customer?.email}
+          Email: {getFirstEmail(customer?.email)}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ fontSize: "16px", mt: 0.7 }}>
           Phone: {customer?.phone}
