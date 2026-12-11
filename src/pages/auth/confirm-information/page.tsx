@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "@/hooks/redux";
 import { useUser } from "@/hooks/use-user";
 import { RootState } from "@/state/store";
 import { Navigate, useParams } from "react-router-dom";
+import { setPendingLoginRedirect } from "@/utils/navigation";
 
 import { ConfirmInfoDetails } from "@/components/auth/confirm-info";
 import { useLoading } from "@/components/core/skeleton-context";
@@ -18,6 +19,11 @@ export default function ConfirmInformation() {
 
   const { contextLoading, setContextLoading } = useLoading();
   const dispatch = useDispatch();
+
+  // The post-login redirect has arrived; stop steering the login page here.
+  React.useEffect(() => {
+    setPendingLoginRedirect(null);
+  }, []);
 
   React.useLayoutEffect(() => {
     document.title = "Confirm Info";

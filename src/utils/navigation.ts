@@ -15,6 +15,22 @@ export const setRouter = (router: RouterInstance) => {
   routerInstance = router;
 };
 
+/**
+ * Where the sign-in form is sending the user right after login (only used for
+ * the confirm-information path). Once checkSession() fills the user, the
+ * <Authorization> wrapper on the login page re-renders before the form's own
+ * navigate() commits (router updates run as React transitions), so it must
+ * redirect to the same place instead of the dashboard. Cleared when the
+ * confirm-information page mounts. In memory only: a reload resets it.
+ */
+let pendingLoginRedirect: string | null = null;
+
+export const setPendingLoginRedirect = (path: string | null) => {
+  pendingLoginRedirect = path;
+};
+
+export const getPendingLoginRedirect = (): string | null => pendingLoginRedirect;
+
 export const isUnauthorizedMessage = (message?: string): boolean => {
   if (!message) return false;
   const lower = message.toLowerCase().trim();

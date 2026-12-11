@@ -7,6 +7,7 @@ import { usePreloadDashboardRoutes } from '@/hooks/usePreloadDashboardRoutes';
 import { useDispatch } from '@/hooks/redux';
 import { check2FAStatus } from '@/state/features/accountSlice';
 import { useUser } from '@/hooks/use-user';
+import { getPendingLoginRedirect } from '@/utils/navigation';
 
 // DashboardLayout is eager — it's the persistent shell (sidebar + topnav) every
 // logged-in user sees immediately. Lazy-loading it only added a skeleton flash.
@@ -92,6 +93,11 @@ export const Authorization = ({ children }: { children: React.ReactNode }) => {
   }
 
   if (user) {
+    // Mid-login on the confirm-information path: follow the sign-in form.
+    const pendingRedirect = getPendingLoginRedirect();
+    if (pendingRedirect) {
+      return <Navigate to={pendingRedirect} replace />;
+    }
     // Go straight to the user's own dashboard instead of "/" (hardcoded to
     // intuityfe), which forced a second redirect through CompanyRouteGuard.
     const alias =

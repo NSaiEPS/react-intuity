@@ -36,6 +36,7 @@ import Button from '../CommonComponents/button-comp';
 
 import { Link, useLocation, useNavigate } from "react-router";
 import { paths } from "@/utils/paths";
+import { setPendingLoginRedirect } from "@/utils/navigation";
 import { getLocalStorage, setLocalStorage } from "@/utils/auth";
 import { RootState } from "@/state/store";
 import { CompanyInfoBody } from "@/types/domain";
@@ -229,6 +230,7 @@ export function SignInForm({ user: _user }: { user?: boolean } = {}): React.JSX.
     }
     const companyAlias = res?.body?.alias || "intuityfe";
     if (res?.body?.is_verified == 1 && !res?.body?.is_two_fa_required && res?.body?.number_of_days_for_confirmation) {
+      setPendingLoginRedirect(null);
       await checkSession?.();
 
       if (pathname?.split("/")[2] !== "auth") {
@@ -237,8 +239,12 @@ export function SignInForm({ user: _user }: { user?: boolean } = {}): React.JSX.
         navigate(`/${companyAlias}/dashboard`);
       }
     } else {
-
-      navigate(paths.auth.confirmInfo(companyAlias));
+      // Load the cookie session (GET /me) first: the confirm-information page
+      // reads the user from UserContext and redirects to login when it's empty.
+      const confirmInfoPath = paths.auth.confirmInfo(companyAlias);
+      setPendingLoginRedirect(confirmInfoPath);
+      await checkSession?.();
+      navigate(confirmInfoPath);
     }
   };
   const [usernameFocused, setUsernameFocused] = React.useState(false);
