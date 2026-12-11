@@ -105,65 +105,61 @@ export default function InvoiceTransactionTabs({
   //   4: { label: "Reversed", color: colors["gray.5"] ?? "#9e9e9e", textColor: colors.white },
   // };
 
-  const statusMap = {
-    1: {
-      label: "Success",
+  const statusStylesByLabel: Record<string, { bg: string; color: string }> = {
+    success: {
       bg: "#DCFCE7",
       color: "#15803D",
     },
-    0: {
-      label: "Declined",
+    deleted: {
       bg: "#FEE2E2",
       color: "#B91C1C",
     },
-    2: {
-      label: "Pending",
+    declined: {
+      bg: "#FEE2E2",
+      color: "#B91C1C",
+    },
+    failed: {
+      bg: "#FEE2E2",
+      color: "#B91C1C",
+    },
+    pending: {
       bg: "#FEF3C7",
       color: "#B45309",
     },
-    3: {
-      label: "Authorization",
+    authorization: {
       bg: "#DBEAFE",
       color: "#1D4ED8",
     },
-    4: {
-      label: "Reversed",
+    reversed: {
       bg: "#E5E7EB",
       color: "#475569",
     },
   };
-
-  // const renderStatusChip = (status) => {
-  //   const meta = statusMap[status];
-  //   if (!meta) return null;
-  //   return (
-  //     <Chip
-  //       label={meta.label}
-  //       sx={{
-  //         backgroundColor: meta.color,
-  //         color: meta.textColor,
-  //         fontWeight: 600,
-  //         fontSize: "0.75rem",
-  //         height: 22,
-  //       }}
-  //       size="small"
-  //     />
-  //   );
-  // };
 
   const formatType = (str) => {
     if (!str) return "";
     return str.charAt(0).toUpperCase() + str.slice(1);
   };
 
-  const renderStatusChip = (status) => {
-    const meta = statusMap[status];
+  const formatStatusLabel = (statusLabel?: string | null) => {
+    if (!statusLabel) return "";
+    const trimmed = String(statusLabel).trim();
+    if (!trimmed) return "";
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  };
 
-    if (!meta) return null;
+  const renderStatusChip = (statusLabel?: string | null) => {
+    const label = formatStatusLabel(statusLabel);
+    if (!label) return null;
+
+    const meta = statusStylesByLabel[label.toLowerCase()] ?? {
+      bg: "#E5E7EB",
+      color: "#475569",
+    };
 
     return (
       <Chip
-        label={meta.label}
+        label={label}
         size="small"
         sx={{
           bgcolor: meta.bg,
@@ -379,7 +375,7 @@ export default function InvoiceTransactionTabs({
                           <TableCell sx={{ py: 2 }}>
                             {currentTab === "invoice"
                               ? null
-                              : renderStatusChip(item?.status)}
+                              : renderStatusChip(item?.status_label)}
                           </TableCell>
                           <TableCell sx={{ py: 2 }}>
                             <Typography fontWeight={600} fontSize={14}>
@@ -487,7 +483,7 @@ export default function InvoiceTransactionTabs({
                                             )}
                                           </TableCell>
                                           <TableCell>
-                                            {renderStatusChip(row.status)}
+                                            {renderStatusChip(row?.status_label)}
                                           </TableCell>
                                           <TableCell>
                                             <Typography fontWeight={600} fontSize={14}>
@@ -741,7 +737,7 @@ export default function InvoiceTransactionTabs({
                                   >
                                     {formatType(row.type) || "Payment"}
                                   </Typography>
-                                  {renderStatusChip(row.status)}
+                                  {renderStatusChip(row?.status_label)}
                                 </Stack>
                                 <Typography
                                   sx={{ fontSize: 11.5, color: "#6B7280", mt: 0.5 }}
@@ -847,7 +843,7 @@ export default function InvoiceTransactionTabs({
                       >
                         {formatType(item.type) || "Transaction"}
                       </Typography>
-                      {renderStatusChip(item.status)}
+                      {renderStatusChip(item?.status_label)}
                     </Stack>
                     <Typography sx={{ fontSize: 13, color: "#6B7280" }}>
                       {dayjs

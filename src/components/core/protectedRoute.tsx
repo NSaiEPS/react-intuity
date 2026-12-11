@@ -1,5 +1,6 @@
 import React from 'react';
 import { getLocalStorage } from '@/utils/auth';
+import secureLocalStorage from 'react-secure-storage';
 import { Box, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -67,12 +68,13 @@ const ProtectedRoute = ({ children, title }: ProtectedRouteProps) => {
   }
 
   const targetCompany = company || (getLocalStorage('intuity-companyId') as string) || aliasUser?.alias || 'intuityfe';
+  const isConfirmSkipped = Boolean(secureLocalStorage.getItem('is_skipped'));
 
   if (auth?.must_complete_two_fa) {
     return <Navigate to={`/${targetCompany}/confirm-information`} replace state={{ two_fa_status: false }} />;
   }
 
-  if (auth?.must_confirm_information) {
+  if (auth?.must_confirm_information && !isConfirmSkipped) {
     return <Navigate to={`/${targetCompany}/confirm-information`} replace state={{ two_fa_status: true }} />;
   }
 
