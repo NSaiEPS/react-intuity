@@ -3,7 +3,7 @@ import * as React from "react";
 import type { User } from "@/types/user";
 import { authClient, type UserAuthDetails } from "@/lib/auth/client";
 import { logger } from "@/lib/default-logger";
-import { getLocalStorage, type IntuityUser } from "@/utils/auth";
+import { getLocalStorage, SESSION_CLEARED_EVENT, type IntuityUser } from "@/utils/auth";
 import { toast } from "@/lib/custom-toast";
 
 const IDLE_TIMEOUT_MS = 900000; // 15 minutes 
@@ -108,6 +108,20 @@ export function UserProvider({
       logger.error("Initial session check failed", err);
     });
   }, [checkSession]);
+
+  // Any logout path (401 interceptor, signOut, "not authorized" responses)
+  // clears localStorage via clearLocalStorage(); mirror that here.
+  React.useEffect(() => {
+    const onSessionCleared = () => {
+      setState((prev) =>
+        prev.user || prev.auth
+          ? { ...prev, user: null, auth: null, isLoading: false, isServiceUnavailable: false }
+          : prev
+      );
+    };
+    window.addEventListener(SESSION_CLEARED_EVENT, onSessionCleared);
+    return () => window.removeEventListener(SESSION_CLEARED_EVENT, onSessionCleared);
+  }, []);
 
   const isAuthenticated = Boolean(state.user);
 

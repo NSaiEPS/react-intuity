@@ -324,7 +324,13 @@ class AuthClient {
 
         // Remove the encrypted q parameter only after /me succeeds and state is updated
         if (q && typeof window !== "undefined") {
-          window.history.replaceState(null, "", window.location.pathname);
+          // Go through the router: a raw history.replaceState leaves React Router's
+          // location (and its history.state index) out of sync with the address bar.
+          navigateTo(window.location.pathname, {
+            replace: true,
+            // keep router state (e.g. confirm-info reads location.state.two_fa_status)
+            state: window.history.state?.usr,
+          });
         }
 
         return {

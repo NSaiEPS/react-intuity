@@ -12,7 +12,12 @@ import { Box, Typography } from "@mui/material";
 export default function CompanyRouteGuard() {
   const { user, auth, isLoading, isServiceUnavailable, retrySession } = useUser();
 
-  const storedCompanyId = secureLocalStorage.getItem("intuity-companyId");
+  // Fall back to the alias from /me: if localStorage was cleared while the cookie
+  // session is still valid, "/" -> "/intuityfe/dashboard" -> "/" would loop forever.
+  const storedCompanyId =
+    (secureLocalStorage.getItem("intuity-companyId") as string | null) ||
+    user?.body?.alias ||
+    null;
   interface AliasUser {
     alias: string;
   }

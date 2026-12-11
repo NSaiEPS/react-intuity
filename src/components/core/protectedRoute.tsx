@@ -92,7 +92,11 @@ export const Authorization = ({ children }: { children: React.ReactNode }) => {
   }
 
   if (user) {
-    return <Navigate to="/" replace />;
+    // Go straight to the user's own dashboard instead of "/" (hardcoded to
+    // intuityfe), which forced a second redirect through CompanyRouteGuard.
+    const alias =
+      (getLocalStorage('intuity-companyId') as string | null) || user?.body?.alias || 'intuityfe';
+    return <Navigate to={`/${alias}/dashboard`} replace />;
   }
 
   return <>{children}</>;

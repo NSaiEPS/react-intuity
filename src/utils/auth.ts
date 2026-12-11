@@ -12,6 +12,8 @@ export const removeLocalStorage = (key: string) => {
   secureLocalStorage.removeItem(key);
 };
 
+export const SESSION_CLEARED_EVENT = "intuity:session-cleared";
+
 export const clearLocalStorage = () => {
   removeLocalStorage("custom-auth-token");
   removeLocalStorage("intuity-user");
@@ -23,6 +25,13 @@ export const clearLocalStorage = () => {
   removeLocalStorage("intuity-company");
   removeLocalStorage("intuity-customerInfo");
   removeLocalStorage("is_skipped");
+
+  // Auth guards read the session from UserContext (populated by GET /me), not
+  // from localStorage. Tell UserProvider the session is gone so guards stop
+  // treating the user as logged in and bouncing /login back to the dashboard.
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SESSION_CLEARED_EVENT));
+  }
 };
 
 export const updateLocalStorageValue = (
