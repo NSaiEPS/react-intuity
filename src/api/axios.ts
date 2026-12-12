@@ -32,7 +32,11 @@ api.interceptors.request.use(async (config) => {
 
   if (isStateChanging && !isExcluded) {
     let token = getCsrfToken();
-    if (!token) {
+    // Only logged-in users need a CSRF token. Public pages (login, register,
+    // Pay as Guest, forgot password) have no session, and GET /csrf-token
+    // returns 401 there. If a logged-in request ever goes out without a token,
+    // the 403 "Invalid CSRF token" handler below fetches one and retries.
+    if (!token && getLocalStorage('intuity-is-logged-in')) {
       token = await fetchCsrfToken();
     }
     if (token && config.headers) {
