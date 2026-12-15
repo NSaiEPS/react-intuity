@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { BASE_URL } from "@/api/axios";
+import { fetchCsrfToken, getCsrfToken } from "@/lib/auth/csrf";
 import { RootState } from "@/state/store";
 import { getLocalStorage, IntuityUser } from "@/utils/auth";
 import { Button, Stack } from "@mui/material";
@@ -97,6 +98,15 @@ const ElavonAddCard: React.FC<ElavonAddCardProps> = ({ type = "card", onSuccess,
         formData.append("acl_role_id", "4");
       }
       const headers: Record<string, string> = { Accept: "application/json" };
+      if (isLoggedIn) {
+        let csrfToken = getCsrfToken();
+        if (!csrfToken) {
+          csrfToken = await fetchCsrfToken();
+        }
+        if (csrfToken) {
+          headers["X-CSRF-Token"] = csrfToken;
+        }
+      }
       const response = await fetch(generateTokenUrl, {
         method: "POST",
         headers,
