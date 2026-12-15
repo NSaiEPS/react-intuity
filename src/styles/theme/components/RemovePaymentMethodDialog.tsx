@@ -1,3 +1,4 @@
+import { publicAsset } from "@/utils/base-path";
 import * as React from "react";
 import { colors, decryptFunction } from "@/utils";
 import {
@@ -29,8 +30,8 @@ const CARD_TYPE_ICON_MAP: Record<string, string> = {
     AMERICANEXPRESS: 'american-express.png',
 };
 
-const DEFAULT_CARD_ICON = '/assets/cards/default-card.png';
-const BANK_ACCOUNT_ICON = '/assets/cards/bank-account.png';
+const DEFAULT_CARD_ICON = publicAsset('/assets/cards/default-card.png');
+const BANK_ACCOUNT_ICON = publicAsset('/assets/cards/bank-account.png');
 
 function getCardIconSrc(cardType?: string | null): string {
     if (!cardType) return BANK_ACCOUNT_ICON;
@@ -39,7 +40,7 @@ function getCardIconSrc(cardType?: string | null): string {
     const matchedFileName = CARD_TYPE_ICON_MAP[key];
     if (!matchedFileName) return DEFAULT_CARD_ICON;
 
-    return `/assets/cards/${matchedFileName}`;
+    return publicAsset(`/assets/cards/${matchedFileName}`);
 }
 
 /* ------------------------------------------------------------------ */

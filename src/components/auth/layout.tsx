@@ -1,3 +1,4 @@
+import { publicAsset } from "@/utils/base-path";
 import * as React from "react";
 
 import { Divider } from "@mui/material";
@@ -79,8 +80,8 @@ export function Layout({
         <Box
           sx={{
             backgroundImage: !reset
-              ? "url(/assets/depositphotos_527571100-stock-photo-water-splash-isolated-on-white.jpg)"
-              : "url(/assets/pngtree-a-drop-of-water-background-material-in-the-ocean-image_140350.jpg)",
+              ? `url("${publicAsset("/assets/depositphotos_527571100-stock-photo-water-splash-isolated-on-white.jpg")}")`
+              : `url("${publicAsset("/assets/pngtree-a-drop-of-water-background-material-in-the-ocean-image_140350.jpg")}")`,
 
             backgroundSize: "cover",
             backgroundPosition: "center",

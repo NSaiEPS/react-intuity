@@ -1,3 +1,4 @@
+import { publicAsset } from "@/utils/base-path";
 import * as React from "react";
 
 import Box from "@mui/material/Box";
@@ -35,7 +36,7 @@ export default function NotFound(): React.JSX.Element {
           <Box
             component="img"
             alt="Under development"
-            src="/assets/error-404.png"
+            src={publicAsset("/assets/error-404.png")}
             sx={{
               display: "inline-block",
               height: "auto",
