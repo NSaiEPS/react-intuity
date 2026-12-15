@@ -3,6 +3,8 @@ import { fileURLToPath } from 'url';
 
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
+import https from 'node:https'
+import basicSsl from '@vitejs/plugin-basic-ssl';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,7 +15,9 @@ export default defineConfig(({ mode }) => {
   return {
     cacheDir: '.vite-cache',
 
+    // plugins: [react()],
     plugins: [react()],
+
 
     resolve: {
       alias: {
@@ -22,22 +26,52 @@ export default defineConfig(({ mode }) => {
       dedupe: ['react', 'react-dom'],
     },
 
+    // server: {
+    //   port: 3001,
+    //   // allowedHosts: true,
+    //   ...(env.VITE_PROXY_TARGET
+    //     ? {
+    //       proxy: {
+    //         '/api': {
+    //           target: env.VITE_PROXY_TARGET,
+    //           changeOrigin: true,
+    //           secure: false,
+    //           rewrite: (p) => p.replace(/^\/api/, ''),
+    //           cookieDomainRewrite: 'localhost',
+    //         },
+    //       },
+    //     }
+    //     : {}),
+    // },
+    // server: {
+    //   port: 3001,
+    //   proxy: {
+    //     '/api-backend': {
+    //       target: 'https://test-intuity.waterbill.com',
+    //       changeOrigin: true,
+    //       secure: true,
+    //       rewrite: (p) => p.replace(/^\/api-backend/, ''),
+    //       cookieDomainRewrite: '',   // drop any Domain= so cookies stick to localhost
+    //     },
+    //   },
+    // },
+
+    // ...
     server: {
       port: 3001,
-      allowedHosts: true,
-      ...(env.VITE_PROXY_TARGET
-        ? {
-          proxy: {
-            '/api': {
-              target: env.VITE_PROXY_TARGET,
-              changeOrigin: true,
-              secure: false,
-              rewrite: (p) => p.replace(/^\/api/, ''),
-              cookieDomainRewrite: 'localhost',
-            },
+      proxy: {
+        '/backend': {
+          target: 'https://test-intuity.waterbill.com',
+          agent: new https.Agent({ family: 4 }),
+          changeOrigin: true,
+          secure: true,
+          rewrite: (p) => p.replace(/^\/backend/, ''),
+          cookieDomainRewrite: '',
+          headers: {
+            Origin: 'https://intuity-test-fe.pay.waterbill.com',
           },
-        }
-        : {}),
+        },
+      },
     },
 
     optimizeDeps: {
