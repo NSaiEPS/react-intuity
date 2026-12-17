@@ -141,6 +141,29 @@ export function LastBill(): React.JSX.Element {
     '<a target="_blank" rel="noopener noreferrer" '
   );
 
+  const hasBillingList =
+    Boolean(lastBillInfo?.billing_list) &&
+    Object.keys(lastBillInfo?.billing_list ?? {}).length > 0;
+  const hasExtraParams = Boolean(invoiceDetails?.extra_params?.length);
+  const hasBillAmount =
+    lastBillInfo?.last_bill?.amount !== null &&
+    lastBillInfo?.last_bill?.amount !== undefined &&
+    lastBillInfo?.last_bill?.amount !== "";
+  const hasLastBillData = Boolean(
+    lastBillInfo?.last_bill?.id ||
+      lastBillInfo?.last_bill?.due_date ||
+      hasBillAmount
+  );
+  const hasLateFee = lastBillInfo?.last_late_fee_count?.total_late_fee != null;
+  const hasInvoiceDetails =
+    hasBillingList || hasExtraParams || hasLastBillData || hasLateFee;
+  const invoiceNumber = lastBillInfo?.last_bill?.invoice_number;
+  const hasInvoiceNumber = Boolean(
+    invoiceNumber !== null &&
+      invoiceNumber !== undefined &&
+      String(invoiceNumber).trim() !== ""
+  );
+
   return (
     <Paper
       elevation={2}
@@ -153,134 +176,155 @@ export function LastBill(): React.JSX.Element {
       <Grid container spacing={{ xs: 3, md: 4 }} alignItems="stretch">
         {/* Left Side */}
         <Grid item xs={12} md={8}>
-          <Stack spacing={3}>
-            <UtilityList data={lastBillInfo?.billing_list ?? {}} />
+          {hasInvoiceDetails ? (
+            <Stack spacing={3}>
+              <UtilityList data={lastBillInfo?.billing_list ?? {}} />
 
-            {
-              invoiceDetails?.extra_params?.map((item) => {
-                return (
+              {
+                invoiceDetails?.extra_params?.map((item) => {
+                  return (
+                    <Box
+                      key={item?.product_id}
+                      sx={{
+                        backgroundColor: "#e7f0f7",
+                        px: 2,
+                        py: 1,
+                        borderRadius: 1,
+
+                      }}
+                    >
+                      <Grid container justifyContent="space-between">
+                        <Typography fontWeight="bold">{item?.product_id}</Typography>
+                        <Typography fontWeight="medium">{formatCurrency(item?.amount)}</Typography>
+                      </Grid>
+                    </Box>
+                  )
+                })
+              }
+
+
+
+
+              <Grid container mt={2} spacing={2} alignItems="stretch">
+                <Grid item xs={6} sx={{ display: "flex", flexDirection: "column" }}>
+                  <Typography variant="subtitle2" fontWeight="bold" color="text.secondary">
+                    Due date
+                  </Typography>
                   <Box
-                    key={item?.product_id}
                     sx={{
                       backgroundColor: "#e7f0f7",
                       px: 2,
                       py: 1,
                       borderRadius: 1,
+                      flex: 1,
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Typography variant="h6" fontWeight="bold">
+                      {lastBillInfo?.last_bill?.due_date
+                        ? formatToMMDDYYYY(lastBillInfo.last_bill.due_date, false, true)
+                        : ""}
+                    </Typography>
+                  </Box>
+                </Grid>
+                <Grid item xs={6} sx={{ display: "flex", flexDirection: "column" }}>
+                  <Typography variant="subtitle2" fontWeight="bold" color="text.secondary" textAlign="right">
+                    Invoice Amount
+                  </Typography>
+                  <Box
+                    sx={{
+                      backgroundColor: "#e7f0f7",
+                      px: 2,
+                      py: 1,
+                      borderRadius: 1,
+                      textAlign: "right",
+                      flex: 1,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                    }}
+                  >
+                    <Typography variant="h6" fontWeight="bold">
+                      {/* {Number(lastBillInfo?.last_bill?.amount) < 0
+                        ? `-$${Math.abs(Number(lastBillInfo?.last_bill?.amount)).toFixed(2)}`
+                        : `$${Number(lastBillInfo?.last_bill?.amount ?? 0).toFixed(2)}`} */}
+                      {formatCurrency(lastBillInfo?.last_bill?.amount)}
+                    </Typography>
+                  </Box>
+                </Grid>
+              </Grid>
 
+              {/* Late fee row */}
+              {lastBillInfo?.last_late_fee_count?.total_late_fee != null && (
+                <>
+                  <Box
+                    sx={{
+                      backgroundColor: "#e7f0f7",
+                      px: 2,
+                      py: 1,
+                      borderRadius: 1,
+                      mt: 2,
                     }}
                   >
                     <Grid container justifyContent="space-between">
-                      <Typography fontWeight="bold">{item?.product_id}</Typography>
-                      <Typography fontWeight="medium">{formatCurrency(item?.amount)}</Typography>
+                      <Typography fontWeight="bold">
+                        Late fee assessed on{" "}
+                        {lastBillInfo?.last_late_fee?.transaction_date
+                          ? formatToMMDDYYYY(lastBillInfo.last_late_fee.transaction_date, false, true)
+                          : ""}
+                      </Typography>
+                      <Typography fontWeight="bold" color="red">
+                        {formatCurrency(lastBillInfo?.last_late_fee_count?.total_late_fee)}
+                      </Typography>
                     </Grid>
                   </Box>
-                )
-              })
-            }
 
-
-
-
-            <Grid container mt={2} spacing={2} alignItems="stretch">
-              <Grid item xs={6} sx={{ display: "flex", flexDirection: "column" }}>
-                <Typography variant="subtitle2" fontWeight="bold" color="text.secondary">
-                  Due date
-                </Typography>
-                <Box
-                  sx={{
-                    backgroundColor: "#e7f0f7",
-                    px: 2,
-                    py: 1,
-                    borderRadius: 1,
-                    flex: 1,
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <Typography variant="h6" fontWeight="bold">
-                    {lastBillInfo?.last_bill?.due_date
-                      ? formatToMMDDYYYY(lastBillInfo.last_bill.due_date, false, true)
-                      : ""}
-                  </Typography>
-                </Box>
-              </Grid>
-              <Grid item xs={6} sx={{ display: "flex", flexDirection: "column" }}>
-                <Typography variant="subtitle2" fontWeight="bold" color="text.secondary" textAlign="right">
-                  Invoice Amount
-                </Typography>
-                <Box
-                  sx={{
-                    backgroundColor: "#e7f0f7",
-                    px: 2,
-                    py: 1,
-                    borderRadius: 1,
-                    textAlign: "right",
-                    flex: 1,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "flex-end",
-                  }}
-                >
-                  <Typography variant="h6" fontWeight="bold">
-                    {/* {Number(lastBillInfo?.last_bill?.amount) < 0
-                      ? `-$${Math.abs(Number(lastBillInfo?.last_bill?.amount)).toFixed(2)}`
-                      : `$${Number(lastBillInfo?.last_bill?.amount ?? 0).toFixed(2)}`} */}
-                    {formatCurrency(lastBillInfo?.last_bill?.amount)}
-                  </Typography>
-                </Box>
-              </Grid>
-            </Grid>
-
-            {/* Late fee row */}
-            {lastBillInfo?.last_late_fee_count?.total_late_fee != null && (
-              <>
-                <Box
-                  sx={{
-                    backgroundColor: "#e7f0f7",
-                    px: 2,
-                    py: 1,
-                    borderRadius: 1,
-                    mt: 2,
-                  }}
-                >
-                  <Grid container justifyContent="space-between">
-                    <Typography fontWeight="bold">
-                      Late fee assessed on{" "}
-                      {lastBillInfo?.last_late_fee?.transaction_date
-                        ? formatToMMDDYYYY(lastBillInfo.last_late_fee.transaction_date, false, true)
-                        : ""}
-                    </Typography>
-                    <Typography fontWeight="bold" color="red">
-                      {formatCurrency(lastBillInfo?.last_late_fee_count?.total_late_fee)}
-                    </Typography>
-                  </Grid>
-                </Box>
-
-                {/* Total invoice amount plus new late fee */}
-                <Box
-                  sx={{
-                    backgroundColor: "#e7f0f7",
-                    px: 2,
-                    py: 1,
-                    borderRadius: 1,
-                    mt: 2,
-                  }}
-                >
-                  <Grid container justifyContent="space-between">
-                    <Typography fontWeight="bold">
-                      Total invoice amount plus new late fee
-                    </Typography>
-                    <Typography fontWeight="bold">
-                      {formatCurrency(
-                        Number(lastBillInfo?.last_bill?.amount || 0) +
-                          Number(lastBillInfo?.last_late_fee_count?.total_late_fee || 0)
-                      )}
-                    </Typography>
-                  </Grid>
-                </Box>
-              </>
-            )}
-          </Stack>
+                  {/* Total invoice amount plus new late fee */}
+                  <Box
+                    sx={{
+                      backgroundColor: "#e7f0f7",
+                      px: 2,
+                      py: 1,
+                      borderRadius: 1,
+                      mt: 2,
+                    }}
+                  >
+                    <Grid container justifyContent="space-between">
+                      <Typography fontWeight="bold">
+                        Total invoice amount plus new late fee
+                      </Typography>
+                      <Typography fontWeight="bold">
+                        {formatCurrency(
+                          Number(lastBillInfo?.last_bill?.amount || 0) +
+                            Number(lastBillInfo?.last_late_fee_count?.total_late_fee || 0)
+                        )}
+                      </Typography>
+                    </Grid>
+                  </Box>
+                </>
+              )}
+            </Stack>
+          ) : (
+            <Box
+              sx={{
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                py: 4,
+              }}
+            >
+              <Typography
+                variant="subtitle1"
+                color="text.secondary"
+                fontWeight={500}
+                textAlign="center"
+              >
+                You don&apos;t have any pending invoice.
+              </Typography>
+            </Box>
+          )}
         </Grid>
 
         {/* Right Side */}
@@ -304,9 +348,11 @@ export function LastBill(): React.JSX.Element {
               boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.05)",
             }}
           >
-            <Typography variant="subtitle1" fontWeight={600}>
-              INVOICE NO: {lastBillInfo?.last_bill?.invoice_number}
-            </Typography>
+            {hasInvoiceNumber && (
+              <Typography variant="subtitle1" fontWeight={600}>
+                INVOICE NO: {invoiceNumber}
+              </Typography>
+            )}
 
             <Typography variant="body2" mt={3} color="text.secondary">
               Total Account Balance
