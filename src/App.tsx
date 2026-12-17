@@ -65,6 +65,7 @@ const PaymentDetailsPage = React.lazy(
 const NotFound = React.lazy(() => import("./pages/not-found"));
 
 import { LoaderFallback } from "@/components/core/protectedRoute";
+import { ROUTER_BASENAME } from "@/utils/base-path";
 
 console.log("version 1.1.73")
 
@@ -358,4 +359,4 @@ export const router = createBrowserRouter([
     path: "*",
     element: withSuspense(<NotFound />),
   },
-]);
+], { basename: ROUTER_BASENAME || undefined });

@@ -1,3 +1,4 @@
+import { publicAsset } from "@/utils/base-path";
 import * as React from "react";
 import { useColorScheme } from "@mui/material/styles";
 import { useTransparentLogo } from "@/utils/transparentLogo";
@@ -27,9 +28,9 @@ export function Logo({
   let url: string;
 
   if (emblem) {
-    url = color === "light" ? "/assets/logo-white.png" : "/assets/logo rgb.jpg";
+    url = color === "light" ? publicAsset("/assets/logo-white.png") : publicAsset("/assets/logo rgb.jpg");
   } else {
-    url = color === "light" ? "/assets/logo-white.png" : "/assets/logo rgb.jpg";
+    url = color === "light" ? publicAsset("/assets/logo-white.png") : publicAsset("/assets/logo rgb.jpg");
   }
 
   const cleanSrc = useTransparentLogo(src ?? url);

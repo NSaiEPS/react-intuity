@@ -1,3 +1,4 @@
+import { publicAsset } from "@/utils/base-path";
 
 
 import React, { memo } from "react";
@@ -209,7 +210,7 @@ const CompanyDetails = memo(function CompanyDetails() {
           alt="Intuity"
           height={36}
           width={231}
-          src="/assets/intuity-footer.png"
+          src={publicAsset("/assets/intuity-footer.png")}
           loading="eager"
           fetchPriority="high"
         />

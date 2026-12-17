@@ -1,3 +1,4 @@
+import { publicAsset } from "@/utils/base-path";
 import * as React from "react";
 
 import Box from "@mui/material/Box";
@@ -28,7 +29,7 @@ const integrations = [
     title: "Dropbox",
     description:
       "Dropbox is a file hosting service that offers cloud storage, file synchronization, a personal cloud.",
-    logo: "/assets/logo-dropbox.png",
+    logo: publicAsset("/assets/logo-dropbox.png"),
     installs: 594,
     updatedAt: dayjs().subtract(12, "minute").toDate(),
   },
@@ -37,7 +38,7 @@ const integrations = [
     title: "Medium Corporation",
     description:
       "Medium is an online publishing platform developed by Evan Williams, and launched in August 2012.",
-    logo: "/assets/logo-medium.png",
+    logo: publicAsset("/assets/logo-medium.png"),
     installs: 625,
     updatedAt: dayjs().subtract(43, "minute").subtract(1, "hour").toDate(),
   },
@@ -46,7 +47,7 @@ const integrations = [
     title: "Slack",
     description:
       "Slack is a cloud-based set of team collaboration tools and services, founded by Stewart Butterfield.",
-    logo: "/assets/logo-slack.png",
+    logo: publicAsset("/assets/logo-slack.png"),
     installs: 857,
     updatedAt: dayjs().subtract(50, "minute").subtract(3, "hour").toDate(),
   },
@@ -55,7 +56,7 @@ const integrations = [
     title: "Lyft",
     description:
       "Lyft is an on-demand transportation company based in San Francisco, California.",
-    logo: "/assets/logo-lyft.png",
+    logo: publicAsset("/assets/logo-lyft.png"),
     installs: 406,
     updatedAt: dayjs()
       .subtract(7, "minute")
@@ -68,7 +69,7 @@ const integrations = [
     title: "GitHub",
     description:
       "GitHub is a web-based hosting service for version control of code using Git.",
-    logo: "/assets/logo-github.png",
+    logo: publicAsset("/assets/logo-github.png"),
     installs: 835,
     updatedAt: dayjs()
       .subtract(31, "minute")
@@ -81,7 +82,7 @@ const integrations = [
     title: "Squarespace",
     description:
       "Squarespace provides software as a service for website building and hosting. Headquartered in NYC.",
-    logo: "/assets/logo-squarespace.png",
+    logo: publicAsset("/assets/logo-squarespace.png"),
     installs: 435,
     updatedAt: dayjs()
       .subtract(25, "minute")
