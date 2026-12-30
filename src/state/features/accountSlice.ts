@@ -28,9 +28,8 @@ import {
   usageAlertsAPI,
 } from "@/api/dashboard";
 
-import { navigateTo } from "@/utils/navigation";
+import { isUnauthorizedMessage, navigateTo } from "@/utils/navigation";
 import { createSlice } from "@reduxjs/toolkit";
-import secureLocalStorage from "react-secure-storage";
 import { toast as toastNotification } from "react-toastify";
 import { toast } from "@/lib/custom-toast";
 import { toast as simpleToast } from "react-toastify";
@@ -517,25 +516,44 @@ export const contactCustomerService = (
   }
 };
 
+export interface ConfirmInfoApiResponse {
+  status?: boolean | number | string;
+  message?: string;
+  body?: unknown;
+  [key: string]: unknown;
+}
+
 export const getConfirmInfo = (
   formData: FormData,
   successCallBack?: () => void,
-  setContextLoading?: SetLoadingFn
-) => async (dispatch: AppDispatch): Promise<void> => {
+  setContextLoading?: SetLoadingFn,
+  options?: { suppressErrorToast?: boolean; rethrowOnError?: boolean }
+) => async (dispatch: AppDispatch): Promise<ConfirmInfoApiResponse | null> => {
   dispatch(setAccountLoading(true));
   try {
     const res = await getConfirmInfoApi({ formData });
-    if (res.status) {
-      dispatch(setConfirmInfo(res?.body));
+    if (res?.status) {
+      if (res?.body && Object.keys(res.body).length > 0) {
+        dispatch(setConfirmInfo(res.body));
+      }
       if (successCallBack) successCallBack();
+      return res;
     } else {
-      navigateTo("/login", { replace: true }, res?.message);
-      if (res?.message !== "You are not authorised to use this api") {
+      if (isUnauthorizedMessage(res?.message)) {
+        navigateTo("/login", { replace: true }, res?.message);
+      } else if (!options?.suppressErrorToast) {
         toast.error(res?.message ?? "Something went wrong!");
       }
+      return res ?? null;
     }
   } catch (e: any) {
-    toast.error(e?.response?.data?.message ?? "Error Try again!");
+    if (!options?.suppressErrorToast) {
+      toast.error(e?.response?.data?.message ?? "Error Try again!");
+    }
+    if (options?.rethrowOnError) {
+      throw e;
+    }
+    return null;
   } finally {
     dispatch(setAccountLoading(false));
     if (setContextLoading) setContextLoading(false);
@@ -969,18 +987,10 @@ export const check2FAStatus = (
   dispatch(setTwoFaChecking(true));
   try {
     const res = await check2FAStatusApi();
-    const { two_fa_status, confirm_information_status } = res?.body || {};
-    const is_skipped = secureLocalStorage.getItem("is_skipped");
+    const { two_fa_status } = res?.body || {};
 
-    if (
-      two_fa_status === false ||
-      (confirm_information_status === false && !is_skipped)
-    ) {
-      const message =
-        two_fa_status === true && confirm_information_status === false
-          ? "Please complete Confirm Information."
-          : "Please complete 2FA first.";
-      simpleToast.info(message);
+    if (two_fa_status === false) {
+      simpleToast.info("Please complete 2FA first.");
       navigateFn(`/${company}/confirm-information`, {
         replace: true,
         state: { two_fa_status },

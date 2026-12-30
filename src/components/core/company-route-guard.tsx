@@ -2,6 +2,7 @@
 import React, { useEffect } from "react";
 import { fetchSideNavPermissions } from "@/state/features/sideNavSlice";
 import { getLocalStorage } from "@/utils/auth";
+import { ConfirmGuard } from "./confirm-guard";
 import { useDispatch } from "@/hooks/redux";
 import { Navigate, Outlet, useLocation, useParams } from "react-router-dom";
 import secureLocalStorage from "react-secure-storage";
@@ -64,35 +65,26 @@ export default function CompanyRouteGuard() {
     );
   }
 
-  const targetCompany = company || (storedCompanyId as string) || aliasUser?.alias || "intuityfe";
+  const routeCompany = company && company !== "intuityfe" ? company : undefined;
+  const targetCompany =
+    (storedCompanyId && storedCompanyId !== "intuityfe" ? storedCompanyId : undefined) ||
+    routeCompany ||
+    company ||
+    storedCompanyId ||
+    aliasUser?.alias ||
+    "intuityfe";
 
-  if (auth?.must_complete_two_fa) {
-    return (
-      <Navigate
-        to={`/${targetCompany}/confirm-information`}
-        replace
-        state={{ two_fa_status: false }}
-      />
-    );
-  }
-
-  if (auth?.must_confirm_information) {
-    return (
-      <Navigate
-        to={`/${targetCompany}/confirm-information`}
-        replace
-        state={{ two_fa_status: true }}
-      />
-    );
-  }
-
-  if (!storedCompanyId) {
-    return <Navigate to="/" replace />;
-  }
-
-  if (company !== storedCompanyId) {
-    return <Navigate to={`/${storedCompanyId}/dashboard`} replace />;
-  }
-
-  return <Outlet />;
+  return (
+    <ConfirmGuard
+      auth={auth}
+      to={`/${targetCompany}/confirm-information`}
+    >
+      {storedCompanyId &&
+      company?.toLowerCase() !== storedCompanyId.toLowerCase() ? (
+        <Navigate to={`/${storedCompanyId}/dashboard`} replace />
+      ) : (
+        <Outlet />
+      )}
+    </ConfirmGuard>
+  );
 }

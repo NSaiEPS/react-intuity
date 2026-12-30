@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import type { User } from "@/types/user";
-import { authClient, type UserAuthDetails } from "@/lib/auth/client";
+import { authClient, type GetUserResult, type UserAuthDetails } from "@/lib/auth/client";
 import { logger } from "@/lib/default-logger";
 import { getLocalStorage, SESSION_CLEARED_EVENT, type IntuityUser } from "@/utils/auth";
 import { toast } from "@/lib/custom-toast";
@@ -23,7 +23,7 @@ export interface UserContextValue {
   error: string | null;
   isLoading: boolean;
   isServiceUnavailable?: boolean;
-  checkSession?: () => Promise<void>;
+  checkSession?: (options?: { force?: boolean }) => Promise<GetUserResult>;
   retrySession?: () => Promise<void>;
 }
 
@@ -52,9 +52,10 @@ export function UserProvider({
     isServiceUnavailable: false,
   });
 
-  const checkSession = React.useCallback(async (): Promise<void> => {
+  const checkSession = React.useCallback(async (options?: { force?: boolean }): Promise<GetUserResult> => {
     try {
-      const { data, auth, error, isServiceUnavailable } = await authClient.getUser();
+      const result = await authClient.getUser(options);
+      const { data, auth, error, isServiceUnavailable } = result;
 
       if (isServiceUnavailable) {
         setState((prev) => ({
@@ -65,7 +66,7 @@ export function UserProvider({
           isLoading: false,
           isServiceUnavailable: true,
         }));
-        return;
+        return result;
       }
 
       if (error) {
@@ -76,7 +77,7 @@ export function UserProvider({
           isLoading: false,
           isServiceUnavailable: false,
         });
-        return;
+        return result;
       }
 
       setState({
@@ -86,6 +87,7 @@ export function UserProvider({
         isLoading: false,
         isServiceUnavailable: false,
       });
+      return result;
     } catch (err: any) {
       logger.error("Session check error", err);
       setState({
@@ -95,6 +97,7 @@ export function UserProvider({
         isLoading: false,
         isServiceUnavailable: false,
       });
+      return { data: null, auth: null, error: "Something went wrong" };
     }
   }, []);
 

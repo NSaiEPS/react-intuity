@@ -1,4 +1,5 @@
 import secureLocalStorage from "react-secure-storage";
+import { clearConfirmSkipped } from "./confirmSkip";
 
 export const setLocalStorage = (key: string, value: unknown) => {
   secureLocalStorage.setItem(key, value as Parameters<typeof secureLocalStorage.setItem>[1]);
@@ -25,6 +26,7 @@ export const clearLocalStorage = () => {
   removeLocalStorage("intuity-company");
   removeLocalStorage("intuity-customerInfo");
   removeLocalStorage("is_skipped");
+  clearConfirmSkipped();
 
   // Auth guards read the session from UserContext (populated by GET /me), not
   // from localStorage. Tell UserProvider the session is gone so guards stop

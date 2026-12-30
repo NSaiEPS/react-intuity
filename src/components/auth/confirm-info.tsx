@@ -1,5 +1,6 @@
 import React, { useEffect, useReducer } from "react";
 import { getConfirmInfo } from "@/state/features/accountSlice";
+import { isUnauthorizedMessage } from "@/utils/navigation";
 import { RootState } from "@/state/store";
 import { boarderRadius, colors, getFirstEmail } from "@/utils";
 import { getLocalStorage, IntuityUser } from "@/utils/auth";
@@ -16,7 +17,7 @@ import {
 } from "@mui/material";
 import { Button } from "nsaicomponents";
 
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "@/hooks/redux";
 import { useUser } from "@/hooks/use-user";
@@ -76,16 +77,19 @@ export function ConfirmInfoDetails(): React.JSX.Element {
 
   const two_fa_status = location.state?.two_fa_status ?? false;
   const [is2FACompleted, setIs2FACompleted] = React.useState<boolean>(false);
-  const { accountLoading: loading, confirmInfo } = useSelector(
+  const [saving, setSaving] = React.useState<boolean>(false);
+  const [error, setError] = React.useState<string>("");
+  const { confirmInfo } = useSelector(
     (state: RootState) => state?.Account
   );
 
   const navigate = useNavigate();
+  const { company } = useParams();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const dispatch = useDispatch();
 
-  const { user, checkSession } = useUser();
+  const { user, auth, checkSession } = useUser();
   const userInfo = useSelector((state: RootState) => state?.Account?.userInfo);
   const raw =
     (user as IntuityUser | null)?.body
@@ -112,44 +116,135 @@ export function ConfirmInfoDetails(): React.JSX.Element {
     return undefined;
   };
 
-  const hanldeConfirm = () => {
-    const role_id = stored?.body?.acl_role_id;
-    const formData = new FormData();
+  const resolveCompanyAlias = (): string => {
+    const routeCompany = company && company !== "intuityfe" ? company : undefined;
+    const storedCompany = secureLocalStorage.getItem("intuity-companyId") as string | null;
+    const sessionAlias =
+      typeof stored?.body?.alias === "string" && stored.body.alias !== "intuityfe"
+        ? stored.body.alias
+        : undefined;
+    const validStoredCompany =
+      storedCompany && storedCompany !== "intuityfe" ? storedCompany : undefined;
+    return (routeCompany || validStoredCompany || sessionAlias || "").trim();
+  };
 
-    formData.append("acl_role_id", role_id);
-    formData.append("customer_id", user_id);
-    formData.append("is_post", "1");
-    formData.append("company_login", "cape-royale1");
-    dispatch(getConfirmInfo(formData, successCallBack));
+  const resolveDashboardCompany = (
+    latestUser?: IntuityUser | null,
+    latestCompanyId?: string | null
+  ): string | undefined => {
+    const aliasFromUser =
+      typeof latestUser?.body?.alias === "string" && latestUser.body.alias.trim() !== ""
+        ? latestUser.body.alias.trim()
+        : undefined;
+    const companyFromStorage =
+      latestCompanyId && latestCompanyId.trim() !== "" ? latestCompanyId.trim() : undefined;
+    return (
+      (aliasFromUser && aliasFromUser !== "intuityfe" ? aliasFromUser : undefined) ||
+      (companyFromStorage && companyFromStorage !== "intuityfe" ? companyFromStorage : undefined) ||
+      resolveCompanyAlias() ||
+      aliasFromUser ||
+      companyFromStorage ||
+      company ||
+      undefined
+    );
+  };
+
+  const goToDashboard = () => {
+    const dashboardCompany = resolveDashboardCompany(
+      stored,
+      secureLocalStorage.getItem("intuity-companyId") as string | null
+    );
+    navigate(paths.dashboard.overview(dashboardCompany), { replace: true });
+  };
+
+  const handleConfirm = async () => {
+    if (saving) return; // blocks double clicks
+    setSaving(true);
+    setError("");
+
+    try {
+      const role_id = stored?.body?.acl_role_id;
+      const formData = new FormData();
+
+      if (role_id !== undefined && role_id !== null && String(role_id).trim() !== "") {
+        formData.append("acl_role_id", String(role_id));
+      }
+      if (user_id !== undefined && user_id !== null && String(user_id).trim() !== "") {
+        formData.append("customer_id", String(user_id));
+      }
+      formData.append("is_post", "1");
+
+      const effectiveCompanyAlias = resolveCompanyAlias();
+      if (effectiveCompanyAlias) {
+        formData.append("company_login", effectiveCompanyAlias);
+        formData.append("company_alias", effectiveCompanyAlias);
+      }
+
+      const res = await dispatch(
+        getConfirmInfo(formData, undefined, undefined, {
+          suppressErrorToast: true,
+          rethrowOnError: true,
+        })
+      );
+      if (!res?.status) {
+        if (isUnauthorizedMessage(res?.message)) {
+          return;
+        }
+        throw new Error(res?.message || "Could not confirm");
+      }
+
+      goToDashboard();
+    } catch (e: unknown) {
+      const err = e as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Something went wrong. Please try again."
+      );
+    } finally {
+      setSaving(false); // the button always becomes usable again
+    }
   };
 
   const refreshData = () => {
     const role_id = stored?.body?.acl_role_id;
     const formData = new FormData();
-    console.log("refreshData");
 
-    formData.append("acl_role_id", role_id);
-    formData.append("customer_id", user_id);
-    formData.append("company_login", "cape-royale1");
+    if (role_id !== undefined && role_id !== null && String(role_id).trim() !== "") {
+      formData.append("acl_role_id", String(role_id));
+    }
+    if (user_id !== undefined && user_id !== null && String(user_id).trim() !== "") {
+      formData.append("customer_id", String(user_id));
+    }
+
+    const effectiveCompanyAlias = resolveCompanyAlias();
+    if (effectiveCompanyAlias) {
+      formData.append("company_login", effectiveCompanyAlias);
+      formData.append("company_alias", effectiveCompanyAlias);
+    }
 
     dispatch(getConfirmInfo(formData));
   };
 
-  const successCallBack = async (action?: string) => {
-    if (action) {
-      secureLocalStorage.setItem("is_skipped", action);
-    }
-    await checkSession?.();
-    navigate(paths.dashboard.overview());
+  const handleSkip = () => {
+    if (saving) return;
+    goToDashboard();
   };
 
   const is2FARequired = Boolean(
     confirmInfo?.company?.require_2fa == 1 ||
     confirmInfo?.require_2fa == 1 ||
-    confirmInfo?.is_two_fa_required
+    confirmInfo?.is_two_fa_required ||
+    auth?.must_complete_two_fa
   );
   const isAlreadyVerified = Boolean(
-    two_fa_status || confirmInfo?.two_fa_status || is2FACompleted
+    two_fa_status ||
+    confirmInfo?.two_fa_status ||
+    is2FACompleted ||
+    (!auth?.must_complete_two_fa && auth?.two_fa_completed)
   );
 
   useEffect(() => {
@@ -319,7 +414,8 @@ export function ConfirmInfoDetails(): React.JSX.Element {
           <Button
             variant="outlined"
             textTransform="none"
-            onClick={() => successCallBack('skip')}
+            disabled={saving}
+            onClick={handleSkip}
             style={{
               borderRadius: "12px",
               height: "44px",
@@ -337,8 +433,9 @@ export function ConfirmInfoDetails(): React.JSX.Element {
         </Grid>
         <Grid item xs={6} textAlign="right">
           <Button
-            disabled={loading}
-            loading={loading}
+            type="button"
+            disabled={saving}
+            loading={saving}
             variant="contained"
             textTransform="none"
             bgColor={colors.blue}
@@ -352,10 +449,20 @@ export function ConfirmInfoDetails(): React.JSX.Element {
               fontWeight: 600,
               width: isMobile ? "100%" : "auto",
             }}
-            onClick={hanldeConfirm}
+            onClick={handleConfirm}
           >
-            Confirm
+            {saving ? "Saving..." : "Confirm"}
           </Button>
+          {error && (
+            <Typography
+              role="alert"
+              variant="body2"
+              color="error"
+              sx={{ mt: 1 }}
+            >
+              {error}
+            </Typography>
+          )}
         </Grid>
       </Grid>
 
@@ -380,6 +487,7 @@ export function ConfirmInfoDetails(): React.JSX.Element {
         onSuccess={() => {
           setIs2FACompleted(true);
           localDispatch({ type: "TWO_FA_MODAL", payload: false });
+          void checkSession?.();
         }}
         customerData={reqCustomer() as any}
       />

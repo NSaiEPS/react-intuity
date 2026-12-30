@@ -240,16 +240,19 @@ class AuthClient {
    * state, active account, and CSRF token, and removes `q` from the URL only
    * after /me succeeds.
    */
-  async getUser(): Promise<GetUserResult> {
-    if (this.inFlightGetUser) {
+  async getUser(options?: { force?: boolean }): Promise<GetUserResult> {
+    if (!options?.force && this.inFlightGetUser) {
       return this.inFlightGetUser;
     }
 
-    this.inFlightGetUser = this.executeGetUser().finally(() => {
-      this.inFlightGetUser = null;
+    const request = this.executeGetUser().finally(() => {
+      if (this.inFlightGetUser === request) {
+        this.inFlightGetUser = null;
+      }
     });
 
-    return this.inFlightGetUser;
+    this.inFlightGetUser = request;
+    return request;
   }
 
   private async clearSessionState(): Promise<void> {

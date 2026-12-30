@@ -43,14 +43,13 @@ export default function ConfirmInformation() {
   const customerId = stored?.body?.customer_id;
   const userAlias = stored?.body?.alias;
 
+  const hasUser = Boolean(user);
+  const lastFetchKeyRef = React.useRef<string | null>(null);
+
   React.useEffect(() => {
-    if (isLoading || isServiceUnavailable || !user) {
+    if (isLoading || isServiceUnavailable || !hasUser) {
       return;
     }
-
-    const formData = new FormData();
-    if (aclRoleId) formData.append("acl_role_id", String(aclRoleId));
-    if (customerId) formData.append("customer_id", String(customerId));
 
     const routeCompany = company && company !== "intuityfe" ? company : undefined;
     const sessionAlias =
@@ -58,6 +57,16 @@ export default function ConfirmInformation() {
         ? userAlias
         : undefined;
     const effectiveCompanyAlias = (routeCompany || sessionAlias || "").trim();
+    const fetchKey = `${aclRoleId ?? ""}|${customerId ?? ""}|${effectiveCompanyAlias}`;
+
+    if (lastFetchKeyRef.current === fetchKey) {
+      return;
+    }
+    lastFetchKeyRef.current = fetchKey;
+
+    const formData = new FormData();
+    if (aclRoleId) formData.append("acl_role_id", String(aclRoleId));
+    if (customerId) formData.append("customer_id", String(customerId));
 
     if (effectiveCompanyAlias) {
       formData.append("company_alias", effectiveCompanyAlias);
@@ -67,7 +76,7 @@ export default function ConfirmInformation() {
   }, [
     isLoading,
     isServiceUnavailable,
-    user,
+    hasUser,
     aclRoleId,
     customerId,
     company,

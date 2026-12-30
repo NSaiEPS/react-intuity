@@ -1,5 +1,6 @@
 import React from 'react';
 import { getLocalStorage } from '@/utils/auth';
+import { ConfirmGuard } from './confirm-guard';
 import { Box, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -30,14 +31,46 @@ const ProtectedRoute = ({ children, title }: ProtectedRouteProps) => {
   const dispatch = useDispatch();
   const { company } = useParams();
 
+  const storedCompanyId =
+    (getLocalStorage('intuity-companyId') as string | null) ||
+    user?.body?.alias ||
+    undefined;
+  const routeCompany = company && company !== 'intuityfe' ? company : undefined;
+  const targetCompany =
+    (storedCompanyId && storedCompanyId !== 'intuityfe' ? storedCompanyId : undefined) ||
+    routeCompany ||
+    company ||
+    storedCompanyId ||
+    aliasUser?.alias ||
+    'intuityfe';
+
+  const hasUser = Boolean(user);
+  const userId = user?.body?.customer_id;
+
   React.useEffect(() => {
     document.title = title || 'Intuity';
   }, [title, location.pathname]);
 
   React.useEffect(() => {
-    if (!user) return;
-    dispatch(check2FAStatus(company ?? 'intuityfe', navigate));
-  }, [user, company, dispatch, navigate]);
+    if (
+      isLoading ||
+      isServiceUnavailable ||
+      !hasUser ||
+      auth?.must_complete_two_fa
+    ) {
+      return;
+    }
+    dispatch(check2FAStatus(targetCompany, navigate));
+  }, [
+    isLoading,
+    isServiceUnavailable,
+    hasUser,
+    userId,
+    auth?.must_complete_two_fa,
+    targetCompany,
+    dispatch,
+    navigate,
+  ]);
 
   if (isLoading) {
     return <LoginSkeleton />;
@@ -66,20 +99,15 @@ const ProtectedRoute = ({ children, title }: ProtectedRouteProps) => {
     return <Navigate to={aliasUser ? `/login-${aliasUser?.alias}` : `/login`} replace />;
   }
 
-  const targetCompany = company || (getLocalStorage('intuity-companyId') as string) || aliasUser?.alias || 'intuityfe';
-
-  if (auth?.must_complete_two_fa) {
-    return <Navigate to={`/${targetCompany}/confirm-information`} replace state={{ two_fa_status: false }} />;
-  }
-
-  if (auth?.must_confirm_information) {
-    return <Navigate to={`/${targetCompany}/confirm-information`} replace state={{ two_fa_status: true }} />;
-  }
-
   return (
-    <div style={{ marginTop: '17px' }}>
-      {children}
-    </div>
+    <ConfirmGuard
+      auth={auth}
+      to={`/${targetCompany}/confirm-information`}
+    >
+      <div style={{ marginTop: '17px' }}>
+        {children}
+      </div>
+    </ConfirmGuard>
   );
 };
 
